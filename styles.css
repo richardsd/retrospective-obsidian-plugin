@@ -1,0 +1,39 @@
+/*
+
+This CSS file will be included with your plugin, and
+available in the app when your plugin is enabled.
+
+If your plugin does not need CSS, delete this file.
+
+*/
+
+/* Spinner Overlay */
+.spinner {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	border: 2px solid rgba(255, 255, 255, 0.6);
+	border-top: 2px solid #000;
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	scale: 0.7;
+}
+
+/* Make the button relatively positioned to position spinner */
+.request-in-progress {
+	position: relative;
+	opacity: 0.5;
+}
+
+/* Spinner Animation */
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
