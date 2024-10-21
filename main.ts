@@ -44,6 +44,8 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 
 	async onload() {
+		this.loadSettings();
+
 		const button = this.addRibbonIcon('dice', 'Summarize content', async () => {
 			if (this.requestInProgress) {
 				return
