@@ -1,22 +1,42 @@
-import { App, Editor, MarkdownRenderer, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting } from 'obsidian';
+import { App, Editor, MarkdownRenderer, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
 
-// Remember to rename these classes and interfaces!
-
-interface MyPluginSettings {
-	// mySetting: string;
+interface RetrospectivePluginSettings {
 	apiUrl: string;
 }
 
-const DEFAULT_SETTINGS: MyPluginSettings = {
-	// mySetting: 'default'
+const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	apiUrl: 'http://127.0.0.1:1234/v1/chat/completions',
 }
 
-export default class MyPlugin extends Plugin {
-	settings: MyPluginSettings;
+export default class RetrospectivePlugin extends Plugin {
+	settings: RetrospectivePluginSettings;
 	requestInProgress = false; // Flag to track request status
 
-	addSummarizeButton() {
+	getNotesInActiveFolder(): TFile[] {
+		let notesInFolder: TFile[] = [];
+		const activeFile = this.app.workspace.getActiveFile();
+		if (!activeFile) {
+			new Notice('No active file open');
+			return notesInFolder;
+		}
+
+		const activeFolder = this.getActiveFolder();
+		if (activeFolder) {
+			const allFiles = this.app.vault.getFiles();
+			notesInFolder = allFiles.filter(file => file.path.startsWith(activeFolder));
+		}
+		return notesInFolder;
+	}
+
+	getActiveFolder(): string {
+		const activeFile = this.app.workspace.getActiveFile();
+		if (activeFile && activeFile.parent) {
+			return activeFile.parent.path;
+		}
+		return '';	
+	}
+
+	async onload() {
 		const button = this.addRibbonIcon('dice', 'Summarize content', async () => {
 			if (this.requestInProgress) return; // Prevent multiple clicks
 
@@ -29,16 +49,19 @@ export default class MyPlugin extends Plugin {
 			spinner.className = "spinner";
 			button.appendChild(spinner);
 
-			const activeFile = this.app.workspace.getActiveFile();
-			if (activeFile) {
-				const filePath = activeFile.path; // This gives you the path of the current note
-				let content = '';
-				const file = this.app.vault.getFileByPath(filePath);
-				if (file) {
-					content = await this.app.vault.read(file);
-				}
+			const activeFolder = this.getActiveFolder();
+			const notesInFolder = this.getNotesInActiveFolder();
 
-				let response = null;
+			const contentByNote = await Promise.all(
+				notesInFolder.map(async (note) => {
+					return {
+						file: note,
+						content: await this.app.vault.read(note)
+					};
+				})
+			);
+
+			let response = null;
 				try {
 					response = await fetch('http://127.0.0.1:1234/v1/chat/completions', {
 						method: "POST",
@@ -53,9 +76,10 @@ export default class MyPlugin extends Plugin {
 									[
 										"Please analyze the following work logs and generate a summary of key achievements.",
 										"The summary should be written as if the user is writing it himself, as a self-assessment for a scrum retrospective.",
+										"Add links to the original notes for reference, to track the source of each key achievement. The links should be in the format [<note name>](<note name>).",
 										"- **Key Achievements** should include tasks that were fully completed.",
 										"Logs to Analyze: ",
-										content,
+										contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
 									].join("\n")
 								}
 							],
@@ -78,7 +102,7 @@ export default class MyPlugin extends Plugin {
 					const result = await response.json(); // assuming JSON response
 
 					if (result.choices[0].message.content) {
-						const summarizeFilePath = activeFile.basename + "-summary.md";
+						const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
 						await this.app.vault.create(summarizeFilePath, result.choices[0].message.content);
 						new Notice('New note created with summarized content.');
 						await this.app.workspace.openLinkText(summarizeFilePath, '', true);
@@ -91,157 +115,10 @@ export default class MyPlugin extends Plugin {
 
 				// Remove spinner
 				button.removeChild(spinner);
-
-			} else {
-				console.log("No active file open");
-			}
 		});
-	}
-
-	async onload() {
-		this.addSummarizeButton();
-
-		// await this.loadSettings();
-
-		// // This creates an icon in the left ribbon.
-		// const ribbonIconEl = this.addRibbonIcon('dice', 'Sample Plugin', (evt: MouseEvent) => {
-		// 	// Called when the user clicks the icon.
-		// 	new Notice('This is a notice!');
-		// });
-		// // Perform additional things with the ribbon
-		// ribbonIconEl.addClass('my-plugin-ribbon-class');
-
-		// // This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		// const statusBarItemEl = this.addStatusBarItem();
-		// statusBarItemEl.setText('Status Bar Text');
-
-		// // This adds a simple command that can be triggered anywhere
-		// this.addCommand({
-		// 	id: 'open-sample-modal-simple',
-		// 	name: 'Open sample modal (simple)',
-		// 	callback: () => {
-		// 		new SampleModal(this.app).open();
-		// 	}
-		// });
-
-		this.addCommand({
-			id: 'llm-text-proof-reading',
-			name: 'Proof read text',
-			callback: async () => {
-
-				let content = '';
-				const activeFile = this.app.workspace.getActiveFile();
-				if (activeFile) {
-					const filePath = activeFile.path; // This gives you the path of the current note
-					// console.log("Current note path:", filePath);
-					// new Notice("Current note path: " + filePath);
-
-					const file = this.app.vault.getFileByPath(filePath);
-					if (file) {
-						content = await this.app.vault.read(file);
-					}
-				} else {
-					return;
-				}
-
-				let response = null;
-				try {
-					response = await fetch('http://127.0.0.1:1234/v1/chat/completions', {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json"
-						},
-						body: JSON.stringify({
-							"model": "meta-llama-3.1-8b-instruct",
-							"messages": [ 
-								{ "role": "user", "content": 
-									[
-										"Proofread the following document for grammar, spelling, punctuation, and syntax errors.",
-										"Make minor adjustments to improve clarity and readability, but do not add or remove any content. ",
-										"Return the revised version of the text without any extra comments or suggestions.",
-										"The text:",
-										content,
-									].join("\n")
-								}
-							],
-							"stream": false
-						}),
-					});
-				}
-				catch (error) {
-					console.error(error);
-					return;
-				}
-				
-				if (response && response.body && response.ok) {
-					const reader = response.body.getReader();
-					const decoder = new TextDecoder();
-					let resultText = '';
-				
-					// eslint-disable-next-line no-constant-condition
-					while (true) {
-						const { done, value } = await reader.read();
-						if (done) break;
-						resultText += decoder.decode(value, { stream: true });
-					}
-				
-					// Process the final chunk
-					resultText += decoder.decode();
-				
-					// Assuming the final result is in resultText
-					const activeFile = this.app.workspace.getActiveFile();
-					if (activeFile) {
-						await this.app.vault.modify(activeFile, resultText);
-						new Notice('Current file updated with summarized content.');
-					} else {
-						new Notice('No active file to update.');
-					}
-				} else {
-					new Notice('Failed to fetch the response.');
-				}
-			}
-		});
-
-		// // This adds an editor command that can perform some operation on the current editor instance
-		// this.addCommand({
-		// 	id: 'sample-editor-command',
-		// 	name: 'Sample editor command',
-		// 	editorCallback: (editor: Editor, view: MarkdownView) => {
-		// 		console.log(editor.getSelection());
-		// 		editor.replaceSelection('Sample Editor Command');
-		// 	}
-		// });
-		// // This adds a complex command that can check whether the current state of the app allows execution of the command
-		// this.addCommand({
-		// 	id: 'open-sample-modal-complex',
-		// 	name: 'Open sample modal (complex)',
-		// 	checkCallback: (checking: boolean) => {
-		// 		// Conditions to check
-		// 		const markdownView = this.app.workspace.getActiveViewOfType(MarkdownView);
-		// 		if (markdownView) {
-		// 			// If checking is true, we're simply "checking" if the command can be run.
-		// 			// If checking is false, then we want to actually perform the operation.
-		// 			if (!checking) {
-		// 				new SampleModal(this.app).open();
-		// 			}
-
-		// 			// This command will only show up in Command Palette when the check function returns true
-		// 			return true;
-		// 		}
-		// 	}
-		// });
 
 		// // This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// // If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// // Using this function will automatically remove the event listener when this plugin is disabled.
-		// this.registerDomEvent(document, 'click', (evt: MouseEvent) => {
-		// 	console.log('click', evt);
-		// });
-
-		// // When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		// this.registerInterval(window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000));
 	}
 
 	onunload() {
@@ -282,9 +159,9 @@ class SampleModal extends Modal {
 }
 
 class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+	plugin: RetrospectivePlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: RetrospectivePlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
