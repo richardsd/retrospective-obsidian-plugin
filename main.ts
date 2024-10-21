@@ -2,15 +2,22 @@ import { App, Editor, MarkdownRenderer, MarkdownView, Modal, Notice, Plugin, Plu
 
 interface RetrospectivePluginSettings {
 	apiUrl: string;
+	selectedModel: string;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	apiUrl: 'http://127.0.0.1:1234/v1/chat/completions',
+	selectedModel: 'gemma-2-9b-instruct',
 }
+
+const models = [
+	'gemma-2-9b-instruct',
+	'meta-llama-3.1-8b-instruct',
+];
 
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
-	requestInProgress = false; // Flag to track request status
+	requestInProgress = false;
 
 	getNotesInActiveFolder(): TFile[] {
 		let notesInFolder: TFile[] = [];
@@ -38,7 +45,9 @@ export default class RetrospectivePlugin extends Plugin {
 
 	async onload() {
 		const button = this.addRibbonIcon('dice', 'Summarize content', async () => {
-			if (this.requestInProgress) return; // Prevent multiple clicks
+			if (this.requestInProgress) {
+				return
+			};
 
 			this.requestInProgress = true;
 			button.classList.add("request-in-progress"); // Add a CSS class to indicate disabled state
@@ -61,16 +70,19 @@ export default class RetrospectivePlugin extends Plugin {
 				})
 			);
 
+			if (contentByNote.length === 0) {
+				return;
+			}
+
 			let response = null;
 				try {
-					response = await fetch('http://127.0.0.1:1234/v1/chat/completions', {
+					response = await fetch(this.settings.apiUrl, {
 						method: "POST",
 						headers: {
 							"Content-Type": "application/json"
 						},
-						// body: JSON.stringify({ content })
 						body: JSON.stringify({
-							"model": "meta-llama-3.1-8b-instruct",
+							"model": this.settings.selectedModel,
 							"messages": [ 
 								{ "role": "user", "content": 
 									[
@@ -119,7 +131,7 @@ export default class RetrospectivePlugin extends Plugin {
 		});
 
 		// // This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
+		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
 	}
 
 	onunload() {
@@ -135,31 +147,7 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 }
 
-class SampleModal extends Modal {
-	constructor(app: App, private content?: string) {
-		super(app);
-	}
-
-    onOpen() {
-        const { contentEl } = this;
-        contentEl.empty(); // Clear any existing content
-
-        // Render the markdown content
-        MarkdownRenderer.renderMarkdown(
-            this.content || 'No content to display',
-            contentEl,
-            '',
-            this.app.workspace.activeLeaf.view
-        );
-    }
-
-    onClose() {
-        const { contentEl } = this;
-        contentEl.empty(); // Clear the content when the modal is closed
-    }
-}
-
-class SampleSettingTab extends PluginSettingTab {
+class RetrospectiveSettingTab extends PluginSettingTab {
 	plugin: RetrospectivePlugin;
 
 	constructor(app: App, plugin: RetrospectivePlugin) {
@@ -177,10 +165,28 @@ class SampleSettingTab extends PluginSettingTab {
 			.setDesc('The Url of the API endpoint to use for text summarization.')
 			.addText(text => text
 				.setPlaceholder(`${DEFAULT_SETTINGS.apiUrl}`)
-				.setValue(this.plugin.settings.apiUrl)
+				.setValue(this.plugin?.settings?.apiUrl || DEFAULT_SETTINGS.apiUrl)
 				.onChange(async (value) => {
 					this.plugin.settings.apiUrl = value;
 					await this.plugin.saveSettings();
 				}));
+
+		new Setting(containerEl)
+				.setName('Summarization Model')
+				.setDesc('The model used for text summarization.')
+				.addDropdown(dropdown => {
+
+					models.forEach((model) => {
+						dropdown.addOption(model, model);
+					});
+
+					dropdown
+						.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
+						.onChange(async (value) => {
+							this.plugin.settings.selectedModel = value;
+							await this.plugin.saveSettings();
+						});
+				})
+
 	}
 }
