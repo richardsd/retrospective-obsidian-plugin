@@ -74,10 +74,11 @@ export default class RetrospectivePlugin extends Plugin {
 							"messages": [ 
 								{ "role": "user", "content": 
 									[
-										"Please analyze the following work logs and generate a summary of key achievements.",
+										"Please analyze the following work logs and generate a summary of key achievements and comments.",
 										"The summary should be written as if the user is writing it himself, as a self-assessment for a scrum retrospective.",
 										"Add links to the original notes for reference, to track the source of each key achievement. The links should be in the format [<note name>](<note name>).",
 										"- **Key Achievements** should include tasks that were fully completed.",
+										"- **Comments** if necessary, should include a reflection about relevant comments written during the sprint.",
 										"Logs to Analyze: ",
 										contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
 									].join("\n")
