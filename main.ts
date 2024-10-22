@@ -5,15 +5,16 @@ interface RetrospectivePluginSettings {
 	selectedModel: string;
 }
 
+const models = [
+	'meta-llama-3.1-8b-instruct',
+	'llama-3.2-3b-instruct',
+	'gemma-2-9b-instruct',
+];
+
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	apiUrl: 'http://127.0.0.1:1234/v1/chat/completions',
-	selectedModel: 'gemma-2-9b-instruct',
+	selectedModel: models[0],
 }
-
-const models = [
-	'gemma-2-9b-instruct',
-	'meta-llama-3.1-8b-instruct',
-];
 
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
@@ -132,12 +133,11 @@ export default class RetrospectivePlugin extends Plugin {
 				button.removeChild(spinner);
 		});
 
-		// // This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
 	}
 
 	onunload() {
-
+		// nothing to do here for now
 	}
 
 	async loadSettings() {
