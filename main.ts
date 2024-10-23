@@ -18,11 +18,42 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	selectedModel: models[0],
 }
 
+const retrospectiveAnalysisPrompt = `
+	Please analyze the following work logs and generate a summary of key achievements and comments.\n
+	Write the summary in the first person, as if I am writing it myself for a Scrum retrospective, in a reflective and personal tone.\n\n
+
+	### Output Format:\n
+	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task should be presented as a bullet point.\n
+	- **Comments**: If applicable, reflect on any issues or relevant thoughts that were logged during the sprint. Provide these as bullet points too.\n\n
+
+	### Important Notes:\n
+	- Add links to the original notes for reference, in the format: [<note name>](<note name>).
+	- Ensure each key achievement or comment is concise but informative.
+
+	### Example Summary:
+	---
+	**Key Achievements:**
+	- Completed integration of user authentication flow.
+	- Refactored the data fetching mechanism for better performance.
+
+	**Comments:**
+	- Realized that using hooks improved component performance, which will be helpful in future components.
+	---
+
+	Logs to Analyze:\n\n
+`;
+
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
 	requestInProgress = false;
 
-	getNotesInActiveFolder(): TFile[] {
+	private getNotesInActiveFolder(): TFile[] {
+		const activeFolder = this.getActiveFolder();
+		if (!activeFolder) {
+			new Notice('No active folder open');
+			return [];
+		}
+
 		let notesInFolder: TFile[] = [];
 		const activeFile = this.app.workspace.getActiveFile();
 		if (!activeFile) {
@@ -30,21 +61,34 @@ export default class RetrospectivePlugin extends Plugin {
 			return notesInFolder;
 		}
 
-		const activeFolder = this.getActiveFolder();
-		if (activeFolder) {
-			const allFiles = this.app.vault.getFiles();
-			notesInFolder = allFiles.filter(file => file.path.startsWith(activeFolder));
-		}
+		const allFiles = this.app.vault.getFiles();
+		notesInFolder = allFiles.filter(file => file.path.startsWith(activeFolder));
+
 		return notesInFolder;
 	}
 
-	getActiveFolder(): string {
+	private getActiveFolder(): string {
 		const activeFile = this.app.workspace.getActiveFile();
 		return activeFile?.parent?.path ?? '';
 	}
 
+	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
+		if (isDisabled) {
+			button.classList.add("request-in-progress");
+			button.setAttribute("aria-disabled", "true");
+			const spinner = document.createElement("div");
+			spinner.className = "spinner";
+			button.appendChild(spinner);
+		} else {
+			button.classList.remove("request-in-progress");
+			button.setAttribute("aria-disabled", "false");
+			const spinner = button.querySelector(".spinner");
+			if (spinner) button.removeChild(spinner);
+		}
+	}
+
 	async onload() {
-		this.loadSettings();
+		await this.loadSettings();
 
 		const button = this.addRibbonIcon('dice', 'Summarize content', async () => {
 			if (this.requestInProgress) {
@@ -52,13 +96,7 @@ export default class RetrospectivePlugin extends Plugin {
 			};
 
 			this.requestInProgress = true;
-			button.classList.add("request-in-progress"); // Add a CSS class to indicate disabled state
-			button.setAttribute("aria-disabled", "true"); // Accessibility enhancement
-
-			// Add spinner element
-			const spinner = document.createElement("div");
-			spinner.className = "spinner";
-			button.appendChild(spinner);
+			this.toggleButtonState(button, true);
 
 			const activeFolder = this.getActiveFolder();
 			const notesInFolder = this.getNotesInActiveFolder();
@@ -81,7 +119,8 @@ export default class RetrospectivePlugin extends Plugin {
 				response = await fetch(this.settings.apiUrl, {
 					method: "POST",
 					headers: {
-						"Content-Type": "application/json"
+						"Content-Type": "application/json",
+						"Authorization": `Bearer ${this.settings.apiKey}`
 					},
 					body: JSON.stringify({
 						"model": this.settings.selectedModel,
@@ -89,12 +128,7 @@ export default class RetrospectivePlugin extends Plugin {
 							{
 								"role": "user", "content":
 									[
-										"Please analyze the following work logs and generate a summary of key achievements and comments.",
-										"The summary should be written as if the user is writing it himself, as a self-assessment for a scrum retrospective.",
-										"Add links to the original notes for reference, to track the source of each key achievement. The links should be in the format [<note name>](<note name>).",
-										"- **Key Achievements** should include tasks that were fully completed.",
-										"- **Comments** if necessary, should include a reflection about relevant comments written during the sprint.",
-										"Logs to Analyze: ",
+										retrospectiveAnalysisPrompt,
 										contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
 									].join("\n")
 							}
@@ -107,9 +141,7 @@ export default class RetrospectivePlugin extends Plugin {
 				new Notice('Cannot summarize content. Please try again later.');
 
 				this.requestInProgress = false;
-				button.classList.remove("request-in-progress"); // Remove the CSS class
-				button.setAttribute("aria-disabled", "false"); // Reset accessibility state
-				button.removeChild(spinner); // Remove spinner
+				this.toggleButtonState(button, false);
 
 				return;
 			}
@@ -123,14 +155,13 @@ export default class RetrospectivePlugin extends Plugin {
 					new Notice('New note created with summarized content.');
 					await this.app.workspace.openLinkText(summarizeFilePath, '', true);
 				}
+			} else {
+				new Notice(`Error: ${response.status} ${response.statusText}`);
+				throw new Error(`Request failed with status ${response.status}`);
 			}
 
 			this.requestInProgress = false;
-			button.classList.remove("request-in-progress"); // Remove the CSS class
-			button.setAttribute("aria-disabled", "false"); // Reset accessibility state
-
-			// Remove spinner
-			button.removeChild(spinner);
+			this.toggleButtonState(button, false);
 		});
 
 		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
@@ -173,16 +204,16 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				}));
 
-			new Setting(containerEl)
-				.setName('API Key')
-				.setDesc('The api key to access the summarization services.')
-				.addText(text => text
-					.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
-					.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
-					.onChange(async (value) => {
-						this.plugin.settings.apiKey = value;
-						await this.plugin.saveSettings();
-					}));
+		new Setting(containerEl)
+			.setName('API Key')
+			.setDesc('The api key to access the summarization services.')
+			.addText(text => text
+				.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
+				.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
+				.onChange(async (value) => {
+					this.plugin.settings.apiKey = value;
+					await this.plugin.saveSettings();
+				}));
 
 		new Setting(containerEl)
 			.setName('Summarization Model')
