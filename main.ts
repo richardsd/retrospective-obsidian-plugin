@@ -212,7 +212,7 @@ export default class RetrospectivePlugin extends Plugin {
 			new Notice('No active folder open');
 			return [];
 		}
-		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder));
+		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder) && !file.name.contains('Retrospective'));
 	}
 
 	private getActiveFolder(): string {
