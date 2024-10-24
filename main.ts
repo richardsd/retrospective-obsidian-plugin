@@ -23,18 +23,18 @@ const retrospectiveAnalysisPrompt = `
 	Write the summary in **markdown format**, using a reflective and personal tone, as if I am writing it myself for a Scrum retrospective.
 
 	### Output Requirements:
-	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[note name](note name)\`. Every key achievement must be linked to the specific note where it was logged.
+	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[note_file_path](note_file_path)\`. Every key achievement must be linked to the specific note where it was logged.
 	- **Comments**: If applicable, reflect on any issues, blockers, or relevant thoughts that were logged during the sprint. Comments should also include links to the original notes in markdown format.
 
 	### Example Summary (in Markdown):
 	---
 	**Key Achievements:**
-	- Completed integration of user authentication flow [AuthenticationModule.md](AuthenticationModule.md).
-	- Refactored the data fetching mechanism for better performance [DataRefactoring.md](DataRefactoring.md).
+	- Completed integration of user authentication flow [2024-10-14.md](2024-10-14.md).
+	- Refactored the data fetching mechanism for better performance [2024-10-24.md](2024-10-24.md).
 
 	**Comments:**
-	- Realized that using hooks improved component performance, which will be helpful in future components [HooksPerformance.md](HooksPerformance.md).
-	- Encountered blockers with API rate limits, which delayed data syncing by a day [APIBlockers.md](APIBlockers.md).
+	- Realized that using hooks improved component performance, which will be helpful in future components [2024-10-14.md](2024-10-14.md).
+	- Encountered blockers with API rate limits, which delayed data syncing by a day [2024-10-14.md](2024-10-14.md).
 	---
 
 	### Input Structure:
@@ -47,7 +47,7 @@ const retrospectiveAnalysisPrompt = `
 
 	If a section is not present, omit it. If a note contains other sections, analyze their relevance and include any valuable information.
 
-	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[note name](note name)\`.
+	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[note_file_path](note_file_path)\`.
 
 	### Logs to Analyze:
 `;
@@ -112,7 +112,6 @@ export default class RetrospectivePlugin extends Plugin {
 				if (action === 'append') {
 					await this.appendToFile(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, { state: { mode: "preview"} });
-				$1
 				} else if (action === 'overwrite') {
 					await this.app.vault.modify(existingFile as TFile, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
 					await this.generateSummary(summarizeFilePath, contentByNote);
@@ -258,7 +257,7 @@ export default class RetrospectivePlugin extends Plugin {
 						"role": "user",
 						"content": [
 							retrospectiveAnalysisPrompt,
-							contentByNote.map((note) => `Note: ${note.file.name}
+							contentByNote.map((note) => `note_file_path: ${note.file.name}
 ${note.content}`).join("\n\n"),
 						].join("\n")
 					}
