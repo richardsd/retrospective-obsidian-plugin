@@ -23,7 +23,7 @@ const retrospectiveAnalysisPrompt = `
 	Write the summary in **markdown format**, using a reflective and personal tone, as if I am writing it myself for a Scrum retrospective.
 
 	### Output Requirements:
-	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[<note name>](<note name>)\`. Every key achievement must be linked to the specific note where it was logged.
+	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[note name](note name)\`. Every key achievement must be linked to the specific note where it was logged.
 	- **Comments**: If applicable, reflect on any issues, blockers, or relevant thoughts that were logged during the sprint. Comments should also include links to the original notes in markdown format.
 
 	### Example Summary (in Markdown):
@@ -47,7 +47,7 @@ const retrospectiveAnalysisPrompt = `
 
 	If a section is not present, omit it. If a note contains other sections, analyze their relevance and include any valuable information.
 
-	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[<note name>](<note name>)\`.
+	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[note name](note name)\`.
 
 	### Logs to Analyze:
 `;
@@ -55,16 +55,19 @@ const retrospectiveAnalysisPrompt = `
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
 	requestInProgress = false;
+	controller: AbortController | null = null;
 
 	async onload() {
 		await this.loadSettings();
 
 		const button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', async () => {
 			if (this.requestInProgress) {
+				this.abortRequest();
 				return;
 			}
 
 			this.requestInProgress = true;
+			this.controller = new AbortController();
 			this.toggleButtonState(button, true);
 
 			const activeFolder = this.getActiveFolder();
@@ -84,23 +87,58 @@ export default class RetrospectivePlugin extends Plugin {
 				return;
 			}
 
+			// Create and open summary file in view mode
+			const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
+			const summaryFile = await this.app.vault.create(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
+			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
+
 			try {
-				const response = await this.fetchSummary(contentByNote);
-				if (response.ok) {
-					const result = await response.json();
-					if (result.choices[0].message.content) {
-						await this.createSummaryFile(activeFolder, result.choices[0].message.content);
+				const response = await this.fetchSummary(contentByNote, true);
+				if (response.body) {
+					const reader = response.body.getReader();
+					let decoder = new TextDecoder("utf-8");
+					let partialContent = "";
+
+					while (true) {
+						const { done, value } = await reader.read();
+						if (done) break;
+						const chunk = decoder.decode(value, { stream: true });
+
+						// Extract and append only the content part from each chunk
+						const lines = chunk.split("\n");
+						for (const line of lines) {
+							if (line.trim() === "data: [DONE]") {
+								continue;
+							}
+							if (line.trim().startsWith("data: ")) {
+								try {
+									const json = JSON.parse(line.replace("data: ", ""));
+									if (json.choices && json.choices[0].delta && json.choices[0].delta.content) {
+										partialContent += json.choices[0].delta.content;
+									}
+								} catch (e) {
+									console.warn('Failed to parse JSON:', e);
+								}
+							}
+						}
+
+						// Update the summary file with the latest content
+						await this.app.vault.modify(summaryFile, `${partialContent}\n\n---\n*This summary was AI-assisted.*`);
 					}
 				} else {
-					new Notice(`Error: ${response.status} ${response.statusText}`);
-					throw new Error(`Request failed with status ${response.status}`);
+					new Notice(`Error: Unable to read response stream.`);
 				}
 			} catch (error) {
-				console.error(error);
-				new Notice('Cannot summarize content. Please try again later.');
+				if (error.name === 'AbortError') {
+					new Notice('Summary generation aborted.');
+				} else {
+					console.error(error);
+					new Notice('Cannot summarize content. Please try again later.');
+				}
 			} finally {
 				this.requestInProgress = false;
 				this.toggleButtonState(button, false);
+				this.controller = null;
 			}
 		});
 
@@ -137,19 +175,27 @@ export default class RetrospectivePlugin extends Plugin {
 		if (isDisabled) {
 			button.classList.add("request-in-progress");
 			button.setAttribute("aria-disabled", "true");
-			const spinner = document.createElement("div");
-			spinner.className = "spinner";
-			button.appendChild(spinner);
+			this.addSpinner(button);
 		} else {
 			button.classList.remove("request-in-progress");
 			button.setAttribute("aria-disabled", "false");
-			const spinner = button.querySelector(".spinner");
-			if (spinner) button.removeChild(spinner);
+			this.removeSpinner(button);
 		}
 	}
 
-	private async fetchSummary(contentByNote: { file: TFile; content: string; }[]): Promise<Response> {
-		return await fetch(this.settings.apiUrl, {
+	private addSpinner(button: HTMLElement) {
+		const spinner = document.createElement("div");
+		spinner.className = "spinner";
+		button.appendChild(spinner);
+	}
+
+	private removeSpinner(button: HTMLElement) {
+		const spinner = button.querySelector(".spinner");
+		if (spinner) button.removeChild(spinner);
+	}
+
+	private fetchSummary(contentByNote: { file: TFile; content: string; }[], stream: boolean = false): Promise<Response> {
+		return fetch(this.settings.apiUrl, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -166,17 +212,18 @@ export default class RetrospectivePlugin extends Plugin {
 						].join("\n")
 					}
 				],
-				"stream": false
+				"stream": stream
 			}),
+			signal: this.controller?.signal,
 		});
 	}
 
-	private async createSummaryFile(folderPath: string, content: string) {
-		const summarizeFilePath = `${folderPath}/Retrospective Insights.md`;
-		const footer = "\n\n---\n*This summary was AI-assisted.*";
-		await this.app.vault.create(summarizeFilePath, content + footer);
-		new Notice('New note created with summarized content.');
-		await this.app.workspace.openLinkText(summarizeFilePath, '', true);
+	private abortRequest() {
+		if (this.controller) {
+			this.controller.abort();
+			this.controller = null;
+			this.requestInProgress = false;
+		}
 	}
 }
 
