@@ -1,4 +1,4 @@
-import { App, Editor, MarkdownRenderer, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile } from 'obsidian';
+import { App, Plugin, PluginSettingTab, Setting, TFile, Notice } from 'obsidian';
 
 interface RetrospectivePluginSettings {
 	apiUrl: string;
@@ -16,36 +16,108 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	apiUrl: 'http://127.0.0.1:1234/v1/chat/completions',
 	apiKey: '',
 	selectedModel: models[0],
-}
+};
 
 const retrospectiveAnalysisPrompt = `
-	Please analyze the following work logs and generate a summary of key achievements and comments.\n
-	Write the summary in the first person, as if I am writing it myself for a Scrum retrospective, in a reflective and personal tone.\n\n
+	Please analyze the following work logs and generate a summary of key achievements and comments.
+	Write the summary in **markdown format**, using a reflective and personal tone, as if I am writing it myself for a Scrum retrospective.
 
-	### Output Format:\n
-	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task should be presented as a bullet point.\n
-	- **Comments**: If applicable, reflect on any issues or relevant thoughts that were logged during the sprint. Provide these as bullet points too.\n\n
+	### Output Requirements:
+	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[<note name>](<note name>)\`. Every key achievement must be linked to the specific note where it was logged.
+	- **Comments**: If applicable, reflect on any issues, blockers, or relevant thoughts that were logged during the sprint. Comments should also include links to the original notes in markdown format.
 
-	### Important Notes:\n
-	- Add links to the original notes for reference, in the format: [<note name>](<note name>).
-	- Ensure each key achievement or comment is concise but informative.
-
-	### Example Summary:
+	### Example Summary (in Markdown):
 	---
 	**Key Achievements:**
-	- Completed integration of user authentication flow.
-	- Refactored the data fetching mechanism for better performance.
+	- Completed integration of user authentication flow [AuthenticationModule.md](AuthenticationModule.md).
+	- Refactored the data fetching mechanism for better performance [DataRefactoring.md](DataRefactoring.md).
 
 	**Comments:**
-	- Realized that using hooks improved component performance, which will be helpful in future components.
+	- Realized that using hooks improved component performance, which will be helpful in future components [HooksPerformance.md](HooksPerformance.md).
+	- Encountered blockers with API rate limits, which delayed data syncing by a day [APIBlockers.md](APIBlockers.md).
 	---
 
-	Logs to Analyze:\n\n
+	### Input Structure:
+	The logs to analyze are in **markdown format**. Each note contains one or multiple sections, and these sections are used to categorize the work. Notes may have the following sections:
+
+	- **To Do / Doing**: These sections list ongoing tasks and planned activities. You do not need to summarize tasks that were still in progress.
+	- **Done**: This section contains tasks that were completed during the sprint. Focus on extracting these tasks for **Key Achievements**.
+	- **Comments**: This section may include reflections, observations, or additional details. Use these for **Comments** in the summary.
+	- **Blockers**: This section lists obstacles or blockers encountered. Use this information in the **Comments** to reflect on issues faced during the sprint.
+
+	If a section is not present, omit it. If a note contains other sections, analyze their relevance and include any valuable information.
+
+	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[<note name>](<note name>)\`.
+
+	### Logs to Analyze:
 `;
 
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
 	requestInProgress = false;
+
+	async onload() {
+		await this.loadSettings();
+
+		const button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', async () => {
+			if (this.requestInProgress) {
+				return;
+			}
+
+			this.requestInProgress = true;
+			this.toggleButtonState(button, true);
+
+			const activeFolder = this.getActiveFolder();
+			const notesInFolder = this.getNotesInActiveFolder();
+
+			const contentByNote = await Promise.all(
+				notesInFolder.map(async (note) => {
+					return {
+						file: note,
+						content: await this.app.vault.read(note),
+					};
+				})
+			);
+
+			if (contentByNote.length === 0) {
+				this.toggleButtonState(button, false);
+				return;
+			}
+
+			try {
+				const response = await this.fetchSummary(contentByNote);
+				if (response.ok) {
+					const result = await response.json();
+					if (result.choices[0].message.content) {
+						await this.createSummaryFile(activeFolder, result.choices[0].message.content);
+					}
+				} else {
+					new Notice(`Error: ${response.status} ${response.statusText}`);
+					throw new Error(`Request failed with status ${response.status}`);
+				}
+			} catch (error) {
+				console.error(error);
+				new Notice('Cannot summarize content. Please try again later.');
+			} finally {
+				this.requestInProgress = false;
+				this.toggleButtonState(button, false);
+			}
+		});
+
+		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
+	}
+
+	onunload() {
+		// nothing to do here for now
+	}
+
+	async loadSettings() {
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+	}
+
+	async saveSettings() {
+		await this.saveData(this.settings);
+	}
 
 	private getNotesInActiveFolder(): TFile[] {
 		const activeFolder = this.getActiveFolder();
@@ -53,18 +125,7 @@ export default class RetrospectivePlugin extends Plugin {
 			new Notice('No active folder open');
 			return [];
 		}
-
-		let notesInFolder: TFile[] = [];
-		const activeFile = this.app.workspace.getActiveFile();
-		if (!activeFile) {
-			new Notice('No active file open');
-			return notesInFolder;
-		}
-
-		const allFiles = this.app.vault.getFiles();
-		notesInFolder = allFiles.filter(file => file.path.startsWith(activeFolder));
-
-		return notesInFolder;
+		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder));
 	}
 
 	private getActiveFolder(): string {
@@ -87,96 +148,35 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 	}
 
-	async onload() {
-		await this.loadSettings();
-
-		const button = this.addRibbonIcon('dice', 'Summarize content', async () => {
-			if (this.requestInProgress) {
-				return
-			};
-
-			this.requestInProgress = true;
-			this.toggleButtonState(button, true);
-
-			const activeFolder = this.getActiveFolder();
-			const notesInFolder = this.getNotesInActiveFolder();
-
-			const contentByNote = await Promise.all(
-				notesInFolder.map(async (note) => {
-					return {
-						file: note,
-						content: await this.app.vault.read(note)
-					};
-				})
-			);
-
-			if (contentByNote.length === 0) {
-				return;
-			}
-
-			let response = null;
-			try {
-				response = await fetch(this.settings.apiUrl, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						"Authorization": `Bearer ${this.settings.apiKey}`
-					},
-					body: JSON.stringify({
-						"model": this.settings.selectedModel,
-						"messages": [
-							{
-								"role": "user", "content":
-									[
-										retrospectiveAnalysisPrompt,
-										contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
-									].join("\n")
-							}
-						],
-						"stream": false
-					}),
-				});
-			} catch (error) {
-				console.error(error);
-				new Notice('Cannot summarize content. Please try again later.');
-
-				this.requestInProgress = false;
-				this.toggleButtonState(button, false);
-
-				return;
-			}
-
-			if (response.ok) {
-				const result = await response.json(); // assuming JSON response
-
-				if (result.choices[0].message.content) {
-					const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
-					await this.app.vault.create(summarizeFilePath, result.choices[0].message.content);
-					new Notice('New note created with summarized content.');
-					await this.app.workspace.openLinkText(summarizeFilePath, '', true);
-				}
-			} else {
-				new Notice(`Error: ${response.status} ${response.statusText}`);
-				throw new Error(`Request failed with status ${response.status}`);
-			}
-
-			this.requestInProgress = false;
-			this.toggleButtonState(button, false);
+	private async fetchSummary(contentByNote: { file: TFile; content: string; }[]): Promise<Response> {
+		return await fetch(this.settings.apiUrl, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				"Authorization": `Bearer ${this.settings.apiKey}`
+			},
+			body: JSON.stringify({
+				"model": this.settings.selectedModel,
+				"messages": [
+					{
+						"role": "user",
+						"content": [
+							retrospectiveAnalysisPrompt,
+							contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
+						].join("\n")
+					}
+				],
+				"stream": false
+			}),
 		});
-
-		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
 	}
 
-	onunload() {
-		// nothing to do here for now
-	}
-
-	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-	}
-
-	async saveSettings() {
-		await this.saveData(this.settings);
+	private async createSummaryFile(folderPath: string, content: string) {
+		const summarizeFilePath = `${folderPath}/Retrospective Insights.md`;
+		const footer = "\n\n---\n*This summary was AI-assisted.*";
+		await this.app.vault.create(summarizeFilePath, content + footer);
+		new Notice('New note created with summarized content.');
+		await this.app.workspace.openLinkText(summarizeFilePath, '', true);
 	}
 }
 
@@ -229,6 +229,6 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						this.plugin.settings.selectedModel = value;
 						await this.plugin.saveSettings();
 					});
-			})
+			});
 	}
 }
