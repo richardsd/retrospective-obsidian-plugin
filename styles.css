@@ -12,8 +12,8 @@ If your plugin does not need CSS, delete this file.
 	position: absolute;
 	width: 16px;
 	height: 16px;
-	border: 2px solid rgba(255, 255, 255, 0.6);
-	border-top: 2px solid #000;
+	border: 2px solid rgba(0, 0, 0, 0.1); /* Light grey for the spinner body */
+	border-top: 2px solid #000; /* Black for the spinning part */
 	border-radius: 50%;
 	animation: spin 1s linear infinite;
 	top: 50%;
@@ -22,10 +22,12 @@ If your plugin does not need CSS, delete this file.
 	scale: 0.7;
 }
 
-/* Make the button relatively positioned to position spinner */
-.request-in-progress {
+/* Updated style for active request button */
+.in-progress {
 	position: relative;
-	opacity: 0.5;
+	background-color: #ffecb3; /* Soft yellow to indicate that the request is active */
+	border: 1px solid #fbc02d; /* Dark yellow border for better visibility */
+	cursor: pointer; /* Allow interaction for cancelling the request */
 }
 
 /* Spinner Animation */
@@ -37,3 +39,4 @@ If your plugin does not need CSS, delete this file.
 		transform: rotate(360deg);
 	}
 }
+

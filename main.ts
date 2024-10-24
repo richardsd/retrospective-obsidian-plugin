@@ -56,93 +56,116 @@ export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
 	requestInProgress = false;
 	controller: AbortController | null = null;
+	button: HTMLElement | null = null;
 
 	async onload() {
 		await this.loadSettings();
 
-		const button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', async () => {
+		this.createRibbonButton();
+		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
+	}
+
+	private createRibbonButton() {
+		this.button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', async () => {
 			if (this.requestInProgress) {
 				this.abortRequest();
 				return;
 			}
 
-			this.requestInProgress = true;
-			this.controller = new AbortController();
-			this.toggleButtonState(button, true);
+			this.startRequest();
+		});
+	}
 
-			const activeFolder = this.getActiveFolder();
-			const notesInFolder = this.getNotesInActiveFolder();
+	private async startRequest() {
+		if (!this.button) return;
+		this.requestInProgress = true;
+		this.controller = new AbortController();
 
-			const contentByNote = await Promise.all(
-				notesInFolder.map(async (note) => {
-					return {
-						file: note,
-						content: await this.app.vault.read(note),
-					};
-				})
-			);
+		this.toggleButtonState(this.button, true);
+		this.button.setAttribute('aria-label', 'Click to Cancel Current Request');
+		this.button.classList.add('in-progress');
 
-			if (contentByNote.length === 0) {
-				this.toggleButtonState(button, false);
-				return;
-			}
+		const activeFolder = this.getActiveFolder();
+		const notesInFolder = this.getNotesInActiveFolder();
 
-			// Create and open summary file in view mode
-			const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
-			const summaryFile = await this.app.vault.create(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
-			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
+		const contentByNote = await Promise.all(
+			notesInFolder.map(async (note) => {
+				return {
+					file: note,
+					content: await this.app.vault.read(note),
+				};
+			})
+		);
 
-			try {
-				const response = await this.fetchSummary(contentByNote, true);
-				if (response.body) {
-					const reader = response.body.getReader();
-					let decoder = new TextDecoder("utf-8");
-					let partialContent = "";
+		if (contentByNote.length === 0) {
+			this.endRequest();
+			return;
+		}
 
-					while (true) {
-						const { done, value } = await reader.read();
-						if (done) break;
-						const chunk = decoder.decode(value, { stream: true });
+		// Create and open summary file in view mode
+		const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
+		const summaryFile = await this.app.vault.create(summarizeFilePath, "*Loading summary...*---*This summary was AI-assisted.*");
+		await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
 
-						// Extract and append only the content part from each chunk
-						const lines = chunk.split("\n");
-						for (const line of lines) {
-							if (line.trim() === "data: [DONE]") {
-								continue;
-							}
-							if (line.trim().startsWith("data: ")) {
-								try {
-									const json = JSON.parse(line.replace("data: ", ""));
-									if (json.choices && json.choices[0].delta && json.choices[0].delta.content) {
-										partialContent += json.choices[0].delta.content;
-									}
-								} catch (e) {
-									console.warn('Failed to parse JSON:', e);
+		try {
+			const response = await this.fetchSummary(contentByNote, true);
+			if (response.body) {
+				const reader = response.body.getReader();
+				let decoder = new TextDecoder("utf-8");
+				let partialContent = "";
+
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					const chunk = decoder.decode(value, { stream: true });
+
+					// Extract and append only the content part from each chunk
+					const lines = chunk.split("\n");
+					for (const line of lines) {
+						if (line.trim() === "data: [DONE]") {
+							continue;
+						}
+						if (line.trim().startsWith("data: ")) {
+							try {
+								const json = JSON.parse(line.replace("data: ", ""));
+								if (json.choices && json.choices[0].delta && json.choices[0].delta.content) {
+									partialContent += json.choices[0].delta.content;
 								}
+							} catch (e) {
+								console.warn('Failed to parse JSON:', e);
 							}
 						}
-
-						// Update the summary file with the latest content
-						await this.app.vault.modify(summaryFile, `${partialContent}\n\n---\n*This summary was AI-assisted.*`);
 					}
-				} else {
-					new Notice(`Error: Unable to read response stream.`);
-				}
-			} catch (error) {
-				if (error.name === 'AbortError') {
-					new Notice('Summary generation aborted.');
-				} else {
-					console.error(error);
-					new Notice('Cannot summarize content. Please try again later.');
-				}
-			} finally {
-				this.requestInProgress = false;
-				this.toggleButtonState(button, false);
-				this.controller = null;
-			}
-		});
 
-		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
+					// Update the summary file with the latest content
+					await this.app.vault.modify(summaryFile, `${partialContent}
+
+---
+*This summary was AI-assisted.*`);
+				}
+			} else {
+				new Notice(`Error: Unable to read response stream.`);
+			}
+		} catch (error) {
+			if (error.name === 'AbortError') {
+				new Notice('Summary generation aborted.');
+			} else {
+				console.error(error);
+				new Notice('Cannot summarize content. Please try again later.');
+			}
+		} finally {
+			this.endRequest();
+		}
+	}
+
+	private endRequest() {
+		if (!this.button) return;
+		this.requestInProgress = false;
+		this.controller = null;
+
+		this.toggleButtonState(this.button, false);
+		this.button.setAttribute('aria-label', 'Generate Sprint Retrospective Summary');
+		this.button.classList.remove('in-progress');
 	}
 
 	onunload() {
@@ -194,7 +217,7 @@ export default class RetrospectivePlugin extends Plugin {
 		if (spinner) button.removeChild(spinner);
 	}
 
-	private fetchSummary(contentByNote: { file: TFile; content: string; }[], stream: boolean = false): Promise<Response> {
+	private async fetchSummary(contentByNote: { file: TFile; content: string; }[], stream: boolean = false): Promise<Response> {
 		return fetch(this.settings.apiUrl, {
 			method: "POST",
 			headers: {
@@ -208,7 +231,8 @@ export default class RetrospectivePlugin extends Plugin {
 						"role": "user",
 						"content": [
 							retrospectiveAnalysisPrompt,
-							contentByNote.map((note) => `Note: ${note.file.name}\n${note.content}`).join("\n\n"),
+							contentByNote.map((note) => `Note: ${note.file.name}
+${note.content}`).join("\n\n"),
 						].join("\n")
 					}
 				],
