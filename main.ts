@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice } from 'obsidian';
+import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent } from 'obsidian';
 
 interface RetrospectivePluginSettings {
 	apiUrl: string;
@@ -102,11 +102,33 @@ export default class RetrospectivePlugin extends Plugin {
 			return;
 		}
 
-		// Create and open summary file in view mode
+		// Check if the summary file already exists
 		const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
-		const summaryFile = await this.app.vault.create(summarizeFilePath, "*Loading summary...*---*This summary was AI-assisted.*");
-		await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
+		const existingFile = this.app.vault.getAbstractFileByPath(summarizeFilePath);
 
+		if (existingFile) {
+			// Prompt user for action if the file exists
+			new RetrospectiveFileExistsModal(this.app, async (action) => {
+				if (action === 'append') {
+					await this.appendToFile(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
+					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, { state: { mode: "preview"} });
+				$1
+				} else if (action === 'overwrite') {
+					await this.app.vault.modify(existingFile as TFile, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
+					await this.generateSummary(summarizeFilePath, contentByNote);
+				} else {
+					this.endRequest();
+				}
+			}).open();
+		} else {
+			// Create and open summary file in view mode if it does not exist
+			const summaryFile = await this.app.vault.create(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
+			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
+			await this.generateSummary(summarizeFilePath, contentByNote);
+		}
+	}
+
+	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string; }[]) {
 		try {
 			const response = await this.fetchSummary(contentByNote, true);
 			if (response.body) {
@@ -138,10 +160,7 @@ export default class RetrospectivePlugin extends Plugin {
 					}
 
 					// Update the summary file with the latest content
-					await this.app.vault.modify(summaryFile, `${partialContent}
-
----
-*This summary was AI-assisted.*`);
+					await this.app.vault.modify(await this.app.vault.getAbstractFileByPath(summarizeFilePath) as TFile, `${partialContent}\n\n---\n*This summary was AI-assisted.*`);
 				}
 			} else {
 				new Notice(`Error: Unable to read response stream.`);
@@ -155,6 +174,14 @@ export default class RetrospectivePlugin extends Plugin {
 			}
 		} finally {
 			this.endRequest();
+		}
+	}
+
+	private async appendToFile(filePath: string, content: string) {
+		const file = this.app.vault.getAbstractFileByPath(filePath);
+		if (file instanceof TFile) {
+			const existingContent = await this.app.vault.read(file);
+			await this.app.vault.modify(file, `${existingContent}\n${content}`);
 		}
 	}
 
@@ -247,7 +274,56 @@ ${note.content}`).join("\n\n"),
 			this.controller.abort();
 			this.controller = null;
 			this.requestInProgress = false;
+			new Notice('Request aborted successfully.');
+			this.endRequest();
 		}
+	}
+}
+
+class RetrospectiveFileExistsModal extends Modal {
+	onChoose: (action: 'append' | 'overwrite' | 'cancel') => void;
+
+	constructor(app: App, onChoose: (action: 'append' | 'overwrite' | 'cancel') => void) {
+		super(app);
+		this.onChoose = onChoose;
+	}
+
+	display() {
+		const { contentEl } = this;
+		contentEl.empty();
+
+		contentEl.createEl('h2', { text: 'Retrospective Insights file already exists.' });
+		contentEl.createEl('p', { text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?' });
+
+		const appendButton = new ButtonComponent(contentEl)
+			.setButtonText('Append')
+			.onClick(() => {
+				this.onChoose('append');
+				this.close();
+			});
+
+		const overwriteButton = new ButtonComponent(contentEl)
+			.setButtonText('Overwrite')
+			.onClick(() => {
+				this.onChoose('overwrite');
+				this.close();
+			});
+
+		const cancelButton = new ButtonComponent(contentEl)
+			.setButtonText('Cancel')
+			.onClick(() => {
+				this.onChoose('cancel');
+				this.close();
+			});
+	}
+
+	onOpen() {
+		this.display();
+	}
+
+	onClose() {
+		const { contentEl } = this;
+		contentEl.empty();
 	}
 }
 
