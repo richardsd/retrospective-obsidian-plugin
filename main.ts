@@ -307,21 +307,23 @@ class RetrospectiveFileExistsModal extends Modal {
 		contentEl.createEl('h2', { text: 'Retrospective Insights file already exists.' });
 		contentEl.createEl('p', { text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?' });
 
-		const appendButton = new ButtonComponent(contentEl)
+		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
+
+		const appendButton = new ButtonComponent(buttonContainer)
 			.setButtonText('Append')
 			.onClick(() => {
 				this.onChoose('append');
 				this.close();
 			});
 
-		const overwriteButton = new ButtonComponent(contentEl)
+		const overwriteButton = new ButtonComponent(buttonContainer)
 			.setButtonText('Overwrite')
 			.onClick(() => {
 				this.onChoose('overwrite');
 				this.close();
 			});
 
-		const cancelButton = new ButtonComponent(contentEl)
+		const cancelButton = new ButtonComponent(buttonContainer)
 			.setButtonText('Cancel')
 			.onClick(() => {
 				this.onChoose('cancel');

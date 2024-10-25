@@ -7,6 +7,12 @@ If your plugin does not need CSS, delete this file.
 
 */
 
+.button-container {
+	display: flex;
+	margin-top: 20px;
+	gap: 10px;
+}
+
 /* Spinner Overlay */
 .spinner {
 	position: absolute;
