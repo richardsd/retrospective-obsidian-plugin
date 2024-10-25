@@ -1,4 +1,5 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent } from 'obsidian';
+import pLimit from 'p-limit';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -91,6 +92,10 @@ export default class RetrospectivePlugin extends Plugin {
 
 	private async startRequest() {
 		if (!this.button) return;
+		if (this.controller) {
+			this.controller.abort();
+		}
+
 		this.requestInProgress = true;
 		this.controller = new AbortController();
 
@@ -101,13 +106,16 @@ export default class RetrospectivePlugin extends Plugin {
 		const activeFolder = this.getActiveFolder();
 		const notesInFolder = this.getNotesInActiveFolder();
 
+		const limit = pLimit(5); // Limit the number of concurrent file reads to 5
 		const contentByNote = await Promise.all(
-			notesInFolder.map(async (note) => {
-				return {
-					file: note,
-					content: await this.app.vault.read(note),
-				};
-			})
+			notesInFolder.map(note =>
+				limit(async () => {
+					return {
+						file: note,
+						content: await this.app.vault.read(note),
+					};
+				})
+			)
 		);
 
 		if (contentByNote.length === 0) {
@@ -308,7 +316,7 @@ class RetrospectiveFileExistsModal extends Modal {
 		contentEl.createEl('p', { text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?' });
 
 		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
-
+		
 		const appendButton = new ButtonComponent(buttonContainer)
 			.setButtonText('Append')
 			.onClick(() => {
@@ -355,8 +363,8 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Base API Url')
-			.setDesc('The base Url of the API endpoint to use for text summarization.')
+			.setName('API Url')
+			.setDesc('The Url of the API endpoint to use for text summarization.')
 			.addText(text => text
 				.setPlaceholder(`${DEFAULT_SETTINGS.baseApiUrl}`)
 				.setValue(this.plugin?.settings?.baseApiUrl || DEFAULT_SETTINGS.baseApiUrl)
@@ -380,12 +388,12 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 			.setName('Summarization Model')
 			.setDesc('The model used for text summarization.')
 			.addDropdown(dropdown => {
-				this.plugin.availableModels?.forEach((model) => {
+				this.plugin.availableModels.forEach((model) => {
 					dropdown.addOption(model, model);
 				});
 
 				dropdown
-					.setValue(this.plugin?.settings?.selectedModel || (this.plugin.availableModels?.[0] ?? ''))
+					.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
 					.onChange(async (value) => {
 						this.plugin.settings.selectedModel = value;
 						await this.plugin.saveSettings();
