@@ -1,21 +1,15 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent } from 'obsidian';
 
 interface RetrospectivePluginSettings {
-	apiUrl: string;
+	baseApiUrl: string;
 	apiKey: string;
 	selectedModel: string;
 }
 
-const models = [
-	'meta-llama-3.1-8b-instruct',
-	'llama-3.2-3b-instruct',
-	'gemma-2-9b-instruct',
-];
-
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
-	apiUrl: 'http://127.0.0.1:1234/v1/chat/completions',
+	baseApiUrl: 'http://127.0.0.1:1234',
 	apiKey: '',
-	selectedModel: models[0],
+	selectedModel: '',
 };
 
 const retrospectiveAnalysisPrompt = `
@@ -57,12 +51,31 @@ export default class RetrospectivePlugin extends Plugin {
 	requestInProgress = false;
 	controller: AbortController | null = null;
 	button: HTMLElement | null = null;
+	availableModels: string[] = [];
 
 	async onload() {
 		await this.loadSettings();
-
+		await this.fetchAvailableModels();
 		this.createRibbonButton();
 		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
+	}
+
+	private async fetchAvailableModels() {
+		try {
+			const response = await fetch(`${this.settings.baseApiUrl}/v1/models`);
+			if (!response.ok) {
+				throw new Error('Failed to fetch available models');
+			}
+			const data = await response.json();
+			this.availableModels = data.data.map((model: { id: string }) => model.id);
+			if (this.availableModels.length > 0 && !this.settings.selectedModel) {
+				this.settings.selectedModel = this.availableModels[0];
+				await this.saveSettings();
+			}
+		} catch (error) {
+			console.error('Error fetching models:', error);
+			new Notice('Unable to load available models. Please check your API settings.');
+		}
 	}
 
 	private createRibbonButton() {
@@ -212,7 +225,7 @@ export default class RetrospectivePlugin extends Plugin {
 			new Notice('No active folder open');
 			return [];
 		}
-		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder) && !file.name.contains('Retrospective'));
+		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder) && !file.name.contains('Retrospective Insights'));
 	}
 
 	private getActiveFolder(): string {
@@ -244,7 +257,7 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 
 	private async fetchSummary(contentByNote: { file: TFile; content: string; }[], stream: boolean = false): Promise<Response> {
-		return fetch(this.settings.apiUrl, {
+		return fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -340,13 +353,13 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('API Url')
-			.setDesc('The Url of the API endpoint to use for text summarization.')
+			.setName('Base API Url')
+			.setDesc('The base Url of the API endpoint to use for text summarization.')
 			.addText(text => text
-				.setPlaceholder(`${DEFAULT_SETTINGS.apiUrl}`)
-				.setValue(this.plugin?.settings?.apiUrl || DEFAULT_SETTINGS.apiUrl)
+				.setPlaceholder(`${DEFAULT_SETTINGS.baseApiUrl}`)
+				.setValue(this.plugin?.settings?.baseApiUrl || DEFAULT_SETTINGS.baseApiUrl)
 				.onChange(async (value) => {
-					this.plugin.settings.apiUrl = value;
+					this.plugin.settings.baseApiUrl = value;
 					await this.plugin.saveSettings();
 				}));
 
@@ -365,12 +378,12 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 			.setName('Summarization Model')
 			.setDesc('The model used for text summarization.')
 			.addDropdown(dropdown => {
-				models.forEach((model) => {
+				this.plugin.availableModels?.forEach((model) => {
 					dropdown.addOption(model, model);
 				});
 
 				dropdown
-					.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
+					.setValue(this.plugin?.settings?.selectedModel || (this.plugin.availableModels?.[0] ?? ''))
 					.onChange(async (value) => {
 						this.plugin.settings.selectedModel = value;
 						await this.plugin.saveSettings();
