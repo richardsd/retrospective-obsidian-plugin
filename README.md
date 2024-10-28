@@ -1,96 +1,147 @@
-# Obsidian Sample Plugin
+# Retrospective Plugin for Obsidian
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+A plugin that generates insightful retrospective summaries from your work logs, helping streamline Scrum meetings and track progress.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Features
 
-**Note:** The Obsidian API is still in early alpha and is subject to change at any time!
+- Automatically generates sprint retrospective summaries from daily notes.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+- Supports appending or overwriting existing retrospective files.
 
-## First time developing plugins?
+- Allows users to abort ongoing summary requests.
 
-Quick starting guide for new plugin devs:
+- Fetches available summarization models dynamically from the API.
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+- Integrates into the file explorer context menu for easy folder selection.
 
-## Releasing new releases
+## Installation
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+### Requirements
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+- Obsidian Version: This plugin requires Obsidian version 0.12.0 or higher.
 
-## Adding your plugin to the community plugin list
+- Dependencies: Ensure you have an API endpoint to connect to, which provides summarization capabilities.
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+### Installation Steps
 
-## How to use
+#### Manual Installation:
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+- Download the latest release of the Retrospective Plugin from the GitHub releases page.
 
-## Manually installing the plugin
+- Extract the files and place them into your Obsidian plugins folder (.obsidian/plugins/retrospective-plugin).
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+- Enable the plugin from the Obsidian settings under Community Plugins.
 
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint .\src\`
+#### From Obsidian Plugin Browser (if available):
 
-## Funding URL
+- Search for "Retrospective Plugin" in the Community Plugins section.
 
-You can include funding URLs where people who use your plugin can financially support it.
+- Install and enable the plugin.
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+## Configuration
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+Access the plugin settings via Settings > Community Plugins > Retrospective Plugin.
+
+### Settings
+
+- Base API URL: Configure the base URL for the summarization API.
+
+- API Key: Set the API key required to authenticate with the summarization service.
+
+- Available Models: Select an LLM model from the dropdown to use for generating retrospectives.
+
+## Usage
+
+### Generating Retrospectives
+
+- Use the book icon in the ribbon to start generating a retrospective summary.
+
+- Alternatively, right-click a folder in the file explorer and select Generate Retrospective for this Folder.
+
+### File Selection
+
+- Upon clicking the icon, a modal will allow you to select a specific folder for analysis.
+
+- If a retrospective insights file already exists, choose whether to append, overwrite, or cancel.
+
+### Abort Request
+
+- If a request is in progress, click the Cancel button to abort the summary generation.
+
+### Commands
+
+- Generate Retrospective Summary: Initiates a retrospective summary generation.
+
+## Permissions and Context Menu
+
+The plugin integrates into the file explorer, allowing users to right-click any folder and generate a retrospective summary for its notes.
+
+## Development
+
+### Development Setup
+
+To set up the development environment for this plugin:
+
+1. Clone the Repository: Clone the plugin repository to your local machine.
+
+```sh
+git clone https://github.com/richardsd/retrospective-obsidian-plugin
 ```
 
-If you have multiple URLs, you can also do:
+2. Install Dependencies: Navigate to the plugin directory and install the required dependencies.
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+```sh
+cd retrospective-plugin
+npm install
 ```
 
-## API Documentation
+3. Build the Plugin: Compile the TypeScript code.
 
-See https://github.com/obsidianmd/obsidian-api
+```sh
+npm run build
+```
+
+4. Link the Plugin to Obsidian: Create a symlink in your Obsidian plugins folder to the development version of the plugin.
+
+ln -s <path-to-cloned-repository> ~/.obsidian/plugins/retrospective-plugin
+
+5. Reload the Plugin: Enable and reload the plugin from Obsidian's settings.
+
+### LMStudio Usage
+
+During development, LMStudio was used for testing the summarization features. LMStudio provides an easy way to manage and interact with local language models.
+
+If you're using LMStudio, ensure it is set up correctly and running to handle the summarization requests.
+
+<!-- Screenshots
+
+Screenshots showing the plugin in use, including the ribbon button, modal dialog, and generated retrospective summary, can be added here for better understanding. -->
+
+## FAQ / Troubleshooting
+
+### Common Issues
+
+- Network Errors: Ensure your API URL is correct and the service is accessible.
+
+- Missing API Key: Make sure to enter a valid API key in the settings.
+
+- Unsupported Models: Verify that the selected model is available through your API.
+
+### Troubleshooting Tips
+
+- Check API Endpoint: Ensure the endpoint is running and reachable.
+
+- Debugging: Use Obsidian's developer console to check for any plugin-related errors.
+
+## Contributing
+
+Contributions are welcome! If you'd like to contribute:
+
+- Submit Issues: Report bugs or suggest new features by creating issues on the GitHub repository.
+
+- Pull Requests: Fork the repository and submit a pull request with your changes.
+
+## License
+
+This plugin is licensed under the [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).
+
