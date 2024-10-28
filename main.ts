@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent } from 'obsidian';
+import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
 import pLimit from 'p-limit';
 import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
 
@@ -26,6 +26,8 @@ export default class RetrospectivePlugin extends Plugin {
 		await this.fetchAvailableModels();
 		this.createRibbonButton();
 		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
+		this.addCommands();
+		this.registerFileExplorerContextMenu();
 	}
 
 	private async fetchAvailableModels() {
@@ -52,12 +54,17 @@ export default class RetrospectivePlugin extends Plugin {
 				this.abortRequest();
 				return;
 			}
-
-			this.startRequest();
+			new FolderPickerModal(this.app, (selectedFolder) => {
+				if (selectedFolder) {
+					this.startRequest(selectedFolder);
+				} else {
+					new Notice('No folder selected. Operation canceled.');
+				}
+			}).open();
 		});
 	}
 
-	private async startRequest() {
+	private async startRequest(folderPath: string) {
 		if (!this.button) return;
 		if (this.controller) {
 			this.controller.abort();
@@ -70,8 +77,7 @@ export default class RetrospectivePlugin extends Plugin {
 		this.button.setAttribute('aria-label', 'Click to Cancel Current Request');
 		this.button.classList.add('in-progress');
 
-		const activeFolder = this.getActiveFolder();
-		const notesInFolder = this.getNotesInActiveFolder();
+		const notesInFolder = this.getNotesInFolder(folderPath);
 
 		const limit = pLimit(5); // Limit the number of concurrent file reads to 5
 		const contentByNote = await Promise.all(
@@ -91,7 +97,7 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 
 		// Check if the summary file already exists
-		const summarizeFilePath = `${activeFolder}/Retrospective Insights.md`;
+		const summarizeFilePath = `${folderPath}/Retrospective Insights.md`;
 		const existingFile = this.app.vault.getAbstractFileByPath(summarizeFilePath);
 
 		if (existingFile) {
@@ -99,9 +105,11 @@ export default class RetrospectivePlugin extends Plugin {
 			new RetrospectiveFileExistsModal(this.app, async (action) => {
 				if (action === 'append') {
 					await this.appendToFile(summarizeFilePath, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
-					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, { state: { mode: "preview"} });
+					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, { state: { mode: "preview" } });
+					await this.generateSummary(summarizeFilePath, contentByNote);
 				} else if (action === 'overwrite') {
 					await this.app.vault.modify(existingFile as TFile, "*Loading summary...*\n\n---\n*This summary was AI-assisted.*");
+					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, { state: { mode: "preview" } });
 					await this.generateSummary(summarizeFilePath, contentByNote);
 				} else {
 					this.endRequest();
@@ -113,6 +121,50 @@ export default class RetrospectivePlugin extends Plugin {
 			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: "preview" } });
 			await this.generateSummary(summarizeFilePath, contentByNote);
 		}
+	}
+
+	private addCommands() {
+		this.addCommand({
+			id: 'generate-retrospective-command',
+			name: 'Generate Retrospective Summary',
+			callback: () => this.promptForFolder(),
+		});
+	}
+
+	private promptForFolder() {
+		new FolderPickerModal(this.app, (selectedFolder) => {
+			if (selectedFolder) {
+				this.startRequest(selectedFolder);
+			} else {
+				new Notice('No folder selected. Operation canceled.');
+			}
+		}).open();
+	}
+
+	private registerFileExplorerContextMenu() {
+		this.registerEvent(
+			this.app.workspace.on('file-menu', (menu, file) => {
+				if (file instanceof TFolder) {
+					menu.addItem((item) => {
+						item
+							.setTitle('Generate Retrospective for this Folder')
+							.setIcon('book')
+							.onClick(() => {
+								this.startRequest(file.path);
+							});
+					});
+				}
+			})
+		);
+	}
+
+	private getNotesInFolder(folderPath: string): TFile[] {
+		const folder = this.app.vault.getAbstractFileByPath(folderPath);
+		if (!(folder instanceof TFolder)) {
+			new Notice('Invalid folder path');
+			return [];
+		}
+		return folder.children.filter((file) => file instanceof TFile && !file.name.includes('Retrospective')) as TFile[];
 	}
 
 	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string; }[]) {
@@ -164,73 +216,6 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 	}
 
-	private async appendToFile(filePath: string, content: string) {
-		const file = this.app.vault.getAbstractFileByPath(filePath);
-		if (file instanceof TFile) {
-			const existingContent = await this.app.vault.read(file);
-			await this.app.vault.modify(file, `${existingContent}\n${content}`);
-		}
-	}
-
-	private endRequest() {
-		if (!this.button) return;
-		this.requestInProgress = false;
-		this.controller = null;
-
-		this.toggleButtonState(this.button, false);
-		this.button.setAttribute('aria-label', 'Generate Sprint Retrospective Summary');
-		this.button.classList.remove('in-progress');
-	}
-
-	onunload() {
-		// nothing to do here for now
-	}
-
-	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-	}
-
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
-
-	private getNotesInActiveFolder(): TFile[] {
-		const activeFolder = this.getActiveFolder();
-		if (!activeFolder) {
-			new Notice('No active folder open');
-			return [];
-		}
-		return this.app.vault.getFiles().filter(file => file.path.startsWith(activeFolder) && !file.name.contains('Retrospective Insights'));
-	}
-
-	private getActiveFolder(): string {
-		const activeFile = this.app.workspace.getActiveFile();
-		return activeFile?.parent?.path ?? '';
-	}
-
-	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
-		if (isDisabled) {
-			button.classList.add("request-in-progress");
-			button.setAttribute("aria-disabled", "true");
-			this.addSpinner(button);
-		} else {
-			button.classList.remove("request-in-progress");
-			button.setAttribute("aria-disabled", "false");
-			this.removeSpinner(button);
-		}
-	}
-
-	private addSpinner(button: HTMLElement) {
-		const spinner = document.createElement("div");
-		spinner.className = "spinner";
-		button.appendChild(spinner);
-	}
-
-	private removeSpinner(button: HTMLElement) {
-		const spinner = button.querySelector(".spinner");
-		if (spinner) button.removeChild(spinner);
-	}
-
 	private async fetchSummary(contentByNote: { file: TFile; content: string; }[], stream: boolean = false): Promise<Response> {
 		return fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
 			method: "POST",
@@ -265,6 +250,59 @@ ${note.content}`).join("\n\n"),
 			this.endRequest();
 		}
 	}
+
+	private endRequest() {
+		if (!this.button) return;
+		this.requestInProgress = false;
+		this.controller = null;
+
+		this.toggleButtonState(this.button, false);
+		this.button.setAttribute('aria-label', 'Generate Sprint Retrospective Summary');
+		this.button.classList.remove('in-progress');
+	}
+
+	onunload() {
+		// nothing to do here for now
+	}
+
+    async loadSettings() {
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+	}
+
+	async saveSettings() {
+		await this.saveData(this.settings);
+	}
+
+	private async appendToFile(filePath: string, content: string) {
+		const file = this.app.vault.getAbstractFileByPath(filePath);
+		if (file instanceof TFile) {
+			const existingContent = await this.app.vault.read(file);
+			await this.app.vault.modify(file, `${existingContent}\n${content}`);
+		}
+	}
+
+	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
+		if (isDisabled) {
+			button.classList.add("request-in-progress");
+			button.setAttribute("aria-disabled", "true");
+			this.addSpinner(button);
+		} else {
+			button.classList.remove("request-in-progress");
+			button.setAttribute("aria-disabled", "false");
+			this.removeSpinner(button);
+		}
+	}
+
+	private addSpinner(button: HTMLElement) {
+		const spinner = document.createElement("div");
+		spinner.className = "spinner";
+		button.appendChild(spinner);
+	}
+
+	private removeSpinner(button: HTMLElement) {
+		const spinner = button.querySelector(".spinner");
+		if (spinner) button.removeChild(spinner);
+	}
 }
 
 class RetrospectiveFileExistsModal extends Modal {
@@ -283,22 +321,22 @@ class RetrospectiveFileExistsModal extends Modal {
 		contentEl.createEl('p', { text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?' });
 
 		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
-		
-		const appendButton = new ButtonComponent(buttonContainer)
+
+		new ButtonComponent(buttonContainer)
 			.setButtonText('Append')
 			.onClick(() => {
 				this.onChoose('append');
 				this.close();
 			});
 
-		const overwriteButton = new ButtonComponent(buttonContainer)
+		new ButtonComponent(buttonContainer)
 			.setButtonText('Overwrite')
 			.onClick(() => {
 				this.onChoose('overwrite');
 				this.close();
 			});
 
-		const cancelButton = new ButtonComponent(buttonContainer)
+		new ButtonComponent(buttonContainer)
 			.setButtonText('Cancel')
 			.onClick(() => {
 				this.onChoose('cancel');
@@ -366,5 +404,62 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+	}
+}
+
+class FolderPickerModal extends Modal {
+	onChoose: (folderPath: string | null) => void;
+
+	constructor(app: App, onChoose: (folderPath: string | null) => void) {
+		super(app);
+		this.onChoose = onChoose;
+	}
+
+	display() {
+		const { contentEl } = this;
+		contentEl.empty();
+
+		contentEl.createEl('h2', { text: 'Select a Folder for Retrospective Analysis' });
+
+		const folderList = this.getAllFolders();
+		const folderSelect = contentEl.createEl('select');
+
+		folderList.forEach((folder) => {
+			const option = folderSelect.createEl('option', { text: folder.path });
+			option.value = folder.path;
+		});
+
+		contentEl.appendChild(folderSelect);
+
+		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
+
+		new ButtonComponent(buttonContainer)
+			.setButtonText('Select')
+			.onClick(() => {
+				const selectedFolderPath = folderSelect.value;
+				this.onChoose(selectedFolderPath);
+				this.close();
+			});
+
+		new ButtonComponent(buttonContainer)
+			.setButtonText('Cancel')
+			.onClick(() => {
+				this.onChoose(null);
+				this.close();
+			});
+	}
+
+	getAllFolders(): TFolder[] {
+		const allFiles = this.app.vault.getAllLoadedFiles();
+		return allFiles.filter((file) => file instanceof TFolder) as TFolder[];
+	}
+
+	onOpen() {
+		this.display();
+	}
+
+	onClose() {
+		const { contentEl } = this;
+		contentEl.empty();
 	}
 }
