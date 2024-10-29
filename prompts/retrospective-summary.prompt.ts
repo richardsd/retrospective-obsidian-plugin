@@ -7,7 +7,7 @@ export const RETROSPECTIVE_ANALYSIS_PROMPT = `
 	- **Comments**: If applicable, reflect on any issues, blockers, or relevant thoughts that were logged during the sprint. Comments should also include links to the original notes in markdown format.
 
 	### Example Summary (in Markdown):
-	---
+
 	**Key Achievements:**
 	- Completed integration of user authentication flow [2024-10-14.md](2024-10-14.md).
 	- Refactored the data fetching mechanism for better performance [2024-10-24.md](2024-10-24.md).
@@ -15,7 +15,6 @@ export const RETROSPECTIVE_ANALYSIS_PROMPT = `
 	**Comments:**
 	- Realized that using hooks improved component performance, which will be helpful in future components [2024-10-14.md](2024-10-14.md).
 	- Encountered blockers with API rate limits, which delayed data syncing by a day [2024-10-14.md](2024-10-14.md).
-	---
 
 	### Input Structure:
 	The logs to analyze are in **markdown format**. Each note contains one or multiple sections, and these sections are used to categorize the work. Notes may have the following sections:
