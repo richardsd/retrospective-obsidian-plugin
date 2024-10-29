@@ -53,5 +53,43 @@
         "content": "- The new profile page was well received by the UX team, suggesting only minor changes."
       }
     ]
+  },
+  {
+    "date": "2024-10-17",
+    "sections": [
+      {
+        "title": "To Do / Doing",
+        "content": "- Implement error handling for user profile updates.\n- Start working on user settings page."
+      },
+      {
+        "title": "Done",
+        "content": "- Added detailed error messages for failed profile updates.\n- Set up basic layout for the user settings page."
+      },
+      {
+        "title": "Comments",
+        "content": "- Need to discuss with the UX team about user settings layout consistency."
+      },
+      {
+        "title": "Blockers",
+        "content": "- Awaiting feedback from UX team for settings page design."
+      }
+    ]
+  },
+  {
+    "date": "2024-10-18",
+    "sections": [
+      {
+        "title": "To Do / Doing",
+        "content": "- Continue developing the user settings page.\n- Implement feature to allow users to change their passwords."
+      },
+      {
+        "title": "Done",
+        "content": "- Completed the basic structure for user settings page.\n- Implemented password change functionality with validation."
+      },
+      {
+        "title": "Comments",
+        "content": "- Password change feature tested successfully, need additional testing for edge cases."
+      }
+    ]
   }
 ]
