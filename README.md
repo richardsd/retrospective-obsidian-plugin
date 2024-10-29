@@ -103,7 +103,9 @@ npm run build
 
 4. Link the Plugin to Obsidian: Create a symlink in your Obsidian plugins folder to the development version of the plugin.
 
+```sh
 ln -s <path-to-cloned-repository> ~/.obsidian/plugins/retrospective-plugin
+```
 
 5. Reload the Plugin: Enable and reload the plugin from Obsidian's settings.
 
@@ -116,6 +118,26 @@ If you're using LMStudio, ensure it is set up correctly and running to handle th
 <!-- Screenshots
 
 Screenshots showing the plugin in use, including the ribbon button, modal dialog, and generated retrospective summary, can be added here for better understanding. -->
+
+## Generating Mock Data
+
+### Generate Mock Data for Daily Logs
+To generate mock data for daily logs:
+
+1. Ensure you have Python installed and accessible via the command line.
+2. Use the following npm command to run the script that converts the mock data to markdown files:
+
+```sh
+npm run generate-mocks
+```
+
+This command runs the Python script (`convert_to_markdown.py`) located in the `scripts` folder, using the JSON file (`daily_logs.json`) inside the `mocks` folder. The generated markdown files will be placed in the `obsidian_import` folder.
+
+### Import Mock Data to Obsidian
+
+1. **Locate Your Vault Folder**: Identify the folder where your Obsidian vault is located. This is where all your notes are stored.
+2. **Move Markdown Files to the Vault**: Copy the generated markdown files (e.g., `2024-10-14.md`, `2024-10-15.md`) from the `obsidian_import` folder into the folder of your choice in your Obsidian vault.
+3. **Open Obsidian**: Launch Obsidian and navigate to the folder where you copied the markdown files. You should see each of the daily logs listed as individual notes.
 
 ## FAQ / Troubleshooting
 
@@ -144,4 +166,3 @@ Contributions are welcome! If you'd like to contribute:
 ## License
 
 This plugin is licensed under the [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).
-
