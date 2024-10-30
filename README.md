@@ -2,6 +2,8 @@
 
 A plugin that generates insightful retrospective summaries from your work logs, helping streamline Scrum meetings and track progress.
 
+![Plugin demo](docs/videos/retrospective_plugin_demo.gif)
+
 ## Features
 
 - Automatically generates sprint retrospective summaries from daily notes.
@@ -28,7 +30,7 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Download the latest release of the Retrospective Plugin from the GitHub releases page.
 
-- Extract the files and place them into your Obsidian plugins folder (.obsidian/plugins/retrospective-plugin).
+- Extract the files and place them into your Obsidian plugins folder (`.obsidian/plugins/retrospective-plugin`).
 
 - Enable the plugin from the Obsidian settings under Community Plugins.
 
@@ -40,15 +42,17 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 ## Configuration
 
-Access the plugin settings via Settings > Community Plugins > Retrospective Plugin.
+Access the plugin settings via `Settings > Community Plugins > Retrospective Plugin`.
 
 ### Settings
 
-- Base API URL: Configure the base URL for the summarization API.
+- **Base API URL**: Configure the base URL for the summarization API.
 
-- API Key: Set the API key required to authenticate with the summarization service.
+- **API Key**: Set the API key required to authenticate with the summarization service.
 
-- Available Models: Select an LLM model from the dropdown to use for generating retrospectives.
+- **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
+
+![Note example](docs/screenshots/plugin_settings.png)
 
 ## Usage
 
@@ -56,11 +60,17 @@ Access the plugin settings via Settings > Community Plugins > Retrospective Plug
 
 - Use the book icon in the ribbon to start generating a retrospective summary.
 
+![Note example](docs/screenshots/plugin_ribbon.png)
+
 - Alternatively, right-click a folder in the file explorer and select Generate Retrospective for this Folder.
+
+![Note example](docs/screenshots/file_selection.png)
 
 ### File Selection
 
 - Upon clicking the icon, a modal will allow you to select a specific folder for analysis.
+
+![Note example](docs/screenshots/folder_selection.png)
 
 - If a retrospective insights file already exists, choose whether to append, overwrite, or cancel.
 
@@ -72,9 +82,7 @@ Access the plugin settings via Settings > Community Plugins > Retrospective Plug
 
 - Generate Retrospective Summary: Initiates a retrospective summary generation.
 
-## Permissions and Context Menu
-
-The plugin integrates into the file explorer, allowing users to right-click any folder and generate a retrospective summary for its notes.
+![Note example](docs/screenshots/summary_command.png)
 
 ## Development
 
@@ -115,10 +123,6 @@ During development, LMStudio was used for testing the summarization features. LM
 
 If you're using LMStudio, ensure it is set up correctly and running to handle the summarization requests.
 
-<!-- Screenshots
-
-Screenshots showing the plugin in use, including the ribbon button, modal dialog, and generated retrospective summary, can be added here for better understanding. -->
-
 ## Generating Mock Data
 
 ### Generate Mock Data for Daily Logs
@@ -132,6 +136,8 @@ npm run generate-mocks
 ```
 
 This command runs the Python script (`convert_to_markdown.py`) located in the `scripts` folder, using the JSON file (`daily_logs.json`) inside the `mocks` folder. The generated markdown files will be placed in the `obsidian_import` folder.
+
+![Note example](docs/screenshots/note_example.png)
 
 ### Import Mock Data to Obsidian
 
