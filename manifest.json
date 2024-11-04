@@ -4,8 +4,8 @@
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
 	"description": "Scrum retrospective plugin for Obsidian",
-	"author": "Obsidian",
+	"author": "Ricardo Dias",
 	"authorUrl": "https://richardsd.github.io",
 	"fundingUrl": "https://rchardsd.github.io",
-	"isDesktopOnly": false
+	"isDesktopOnly": true
 }
