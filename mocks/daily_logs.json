@@ -1,95 +1,95 @@
 [
-  {
-    "date": "2024-10-14",
-    "sections": [
-      {
-        "title": "To Do / Doing",
-        "content": "- Working on implementing user authentication flow.\n- Refactoring the data fetching mechanism to optimize performance."
-      },
-      {
-        "title": "Done",
-        "content": "- Fixed a bug related to API rate limits.\n- Completed integration of new authentication provider."
-      },
-      {
-        "title": "Comments",
-        "content": "- Realized that using hooks improved component performance, worth noting for future components."
-      },
-      {
-        "title": "Blockers",
-        "content": "- Delays due to API rate limiting during integration tests."
-      }
-    ]
-  },
-  {
-    "date": "2024-10-15",
-    "sections": [
-      {
-        "title": "To Do / Doing",
-        "content": "- Continue optimizing the data fetching mechanism.\n- Investigate slow rendering issues on the dashboard."
-      },
-      {
-        "title": "Done",
-        "content": "- Improved the performance of the data fetching process by introducing caching.\n- Identified the root cause of the dashboard rendering delay."
-      },
-      {
-        "title": "Comments",
-        "content": "- Discussed with the team the possibility of moving some computations server-side to reduce client load."
-      }
-    ]
-  },
-  {
-    "date": "2024-10-16",
-    "sections": [
-      {
-        "title": "To Do / Doing",
-        "content": "- Work on creating the new user profile page.\n- Finalize the caching layer for data fetching."
-      },
-      {
-        "title": "Done",
-        "content": "- Completed the new user profile page UI.\n- Finalized and tested the caching layer."
-      },
-      {
-        "title": "Comments",
-        "content": "- The new profile page was well received by the UX team, suggesting only minor changes."
-      }
-    ]
-  },
-  {
-    "date": "2024-10-17",
-    "sections": [
-      {
-        "title": "To Do / Doing",
-        "content": "- Implement error handling for user profile updates.\n- Start working on user settings page."
-      },
-      {
-        "title": "Done",
-        "content": "- Added detailed error messages for failed profile updates.\n- Set up basic layout for the user settings page."
-      },
-      {
-        "title": "Comments",
-        "content": "- Need to discuss with the UX team about user settings layout consistency."
-      },
-      {
-        "title": "Blockers",
-        "content": "- Awaiting feedback from UX team for settings page design."
-      }
-    ]
-  },
-  {
-    "date": "2024-10-18",
-    "sections": [
-      {
-        "title": "To Do / Doing",
-        "content": "- Continue developing the user settings page.\n- Implement feature to allow users to change their passwords."
-      },
-      {
-        "title": "Done",
-        "content": "- Completed the basic structure for user settings page.\n- Implemented password change functionality with validation."
-      },
-      {
-        "title": "Comments",
-        "content": "- Password change feature tested successfully, need additional testing for edge cases."
-      }
-    ]
-  }
+	{
+		"date": "2024-10-14",
+		"sections": [
+			{
+				"title": "To Do / Doing",
+				"content": "- Working on implementing user authentication flow.\n- Refactoring the data fetching mechanism to optimize performance."
+			},
+			{
+				"title": "Done",
+				"content": "- Fixed a bug related to API rate limits.\n- Completed integration of new authentication provider."
+			},
+			{
+				"title": "Comments",
+				"content": "- Realized that using hooks improved component performance, worth noting for future components."
+			},
+			{
+				"title": "Blockers",
+				"content": "- Delays due to API rate limiting during integration tests."
+			}
+		]
+	},
+	{
+		"date": "2024-10-15",
+		"sections": [
+			{
+				"title": "To Do / Doing",
+				"content": "- Continue optimizing the data fetching mechanism.\n- Investigate slow rendering issues on the dashboard."
+			},
+			{
+				"title": "Done",
+				"content": "- Improved the performance of the data fetching process by introducing caching.\n- Identified the root cause of the dashboard rendering delay."
+			},
+			{
+				"title": "Comments",
+				"content": "- Discussed with the team the possibility of moving some computations server-side to reduce client load."
+			}
+		]
+	},
+	{
+		"date": "2024-10-16",
+		"sections": [
+			{
+				"title": "To Do / Doing",
+				"content": "- Work on creating the new user profile page.\n- Finalize the caching layer for data fetching."
+			},
+			{
+				"title": "Done",
+				"content": "- Completed the new user profile page UI.\n- Finalized and tested the caching layer."
+			},
+			{
+				"title": "Comments",
+				"content": "- The new profile page was well received by the UX team, suggesting only minor changes."
+			}
+		]
+	},
+	{
+		"date": "2024-10-17",
+		"sections": [
+			{
+				"title": "To Do / Doing",
+				"content": "- Implement error handling for user profile updates.\n- Start working on user settings page."
+			},
+			{
+				"title": "Done",
+				"content": "- Added detailed error messages for failed profile updates.\n- Set up basic layout for the user settings page."
+			},
+			{
+				"title": "Comments",
+				"content": "- Need to discuss with the UX team about user settings layout consistency."
+			},
+			{
+				"title": "Blockers",
+				"content": "- Awaiting feedback from UX team for settings page design."
+			}
+		]
+	},
+	{
+		"date": "2024-10-18",
+		"sections": [
+			{
+				"title": "To Do / Doing",
+				"content": "- Continue developing the user settings page.\n- Implement feature to allow users to change their passwords."
+			},
+			{
+				"title": "Done",
+				"content": "- Completed the basic structure for user settings page.\n- Implemented password change functionality with validation."
+			},
+			{
+				"title": "Comments",
+				"content": "- Password change feature tested successfully, need additional testing for edge cases."
+			}
+		]
+	}
 ]

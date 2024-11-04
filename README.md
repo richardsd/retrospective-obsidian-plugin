@@ -124,6 +124,7 @@ If you're using LMStudio, ensure it is set up correctly and running to handle th
 ## Generating Mock Data
 
 ### Generate Mock Data for Daily Logs
+
 To generate mock data for daily logs:
 
 1. Ensure you have Python installed and accessible via the command line.
