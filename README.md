@@ -14,8 +14,6 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Fetches available summarization models dynamically from the API.
 
-- Integrates into the file explorer context menu for easy folder selection.
-
 ## Installation
 
 ### Requirements
@@ -34,11 +32,11 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Enable the plugin from the Obsidian settings under Community Plugins.
 
-#### From Obsidian Plugin Browser (if available):
+<!-- #### From Obsidian Plugin Browser (if available):
 
 - Search for "Retrospective Plugin" in the Community Plugins section.
 
-- Install and enable the plugin.
+- Install and enable the plugin. -->
 
 ## Configuration
 
@@ -62,7 +60,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 ![Note example](docs/screenshots/plugin_ribbon.png)
 
-- Alternatively, right-click a folder in the file explorer and select Generate Retrospective for this Folder.
+- Alternatively, right-click a folder in the file explorer and select `Generate Retrospective for this Folder`.
 
 ![Note example](docs/screenshots/file_selection.png)
 
