@@ -184,7 +184,7 @@ export default class RetrospectivePlugin extends Plugin {
 			const response = await this.fetchSummary(contentByNote, true);
 			if (response.body) {
 				const reader = response.body.getReader();
-				let decoder = new TextDecoder('utf-8');
+				const decoder = new TextDecoder('utf-8');
 				let partialContent = '';
 
 				while (true) {
