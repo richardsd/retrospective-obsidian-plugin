@@ -104,7 +104,10 @@ export default class RetrospectivePlugin extends Plugin {
 			// Prompt user for action if the file exists
 			new RetrospectiveFileExistsModal(this.app, async action => {
 				if (action === 'append') {
-					await this.appendToFile(summarizeFilePath, '*Loading summary...*\n\n---\n*This summary was AI-assisted.*');
+					await this.appendToFile(
+						summarizeFilePath,
+						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
+					);
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
 						state: { mode: 'preview' },
 					});
@@ -156,8 +159,7 @@ export default class RetrospectivePlugin extends Plugin {
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (file instanceof TFolder) {
 					menu.addItem(item => {
-						item
-							.setTitle('Generate Retrospective for this Folder')
+						item.setTitle('Generate Retrospective for this Folder')
 							.setIcon('book')
 							.onClick(() => {
 								this.startRequest(file.path);
