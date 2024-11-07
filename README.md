@@ -1,0 +1,173 @@
+# Retrospective Plugin for Obsidian
+
+A plugin that generates insightful retrospective summaries from your work logs, helping streamline Scrum meetings and track progress.
+
+![Plugin demo](docs/videos/retrospective_plugin_demo.gif)
+
+## Features
+
+- Automatically generates sprint retrospective summaries from daily notes.
+
+- Supports appending or overwriting existing retrospective files.
+
+- Allows users to abort ongoing summary requests.
+
+- Fetches available summarization models dynamically from the API.
+
+## Installation
+
+### Requirements
+
+- Obsidian Version: This plugin requires Obsidian version 0.12.0 or higher.
+
+- Dependencies: Ensure you have an API endpoint to connect to, which provides summarization capabilities.
+
+### Installation Steps
+
+#### Manual Installation:
+
+- Download the latest release of the Retrospective Plugin from the GitHub releases page.
+
+- Extract the files and place them into your Obsidian plugins folder (`.obsidian/plugins/retrospective-plugin`).
+
+- Enable the plugin from the Obsidian settings under Community Plugins.
+
+<!-- #### From Obsidian Plugin Browser (if available):
+
+- Search for "Retrospective Plugin" in the Community Plugins section.
+
+- Install and enable the plugin. -->
+
+## Configuration
+
+Access the plugin settings via `Settings > Community Plugins > Retrospective Plugin`.
+
+### Settings
+
+- **Base API URL**: Configure the base URL for the summarization API.
+
+- **API Key**: Set the API key required to authenticate with the summarization service.
+
+- **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
+
+![Note example](docs/screenshots/plugin_settings.png)
+
+## Usage
+
+### Generating Retrospectives
+
+- Use the book icon in the ribbon to start generating a retrospective summary.
+
+![Note example](docs/screenshots/plugin_ribbon.png)
+
+- Alternatively, right-click a folder in the file explorer and select `Generate Retrospective for this Folder`.
+
+![Note example](docs/screenshots/file_selection.png)
+
+### File Selection
+
+- Upon clicking the icon, a modal will allow you to select a specific folder for analysis.
+
+![Note example](docs/screenshots/folder_selection.png)
+
+- If a retrospective insights file already exists, choose whether to append, overwrite, or cancel.
+
+### Abort Request
+
+- If a request is in progress, click the Cancel button to abort the summary generation.
+
+### Commands
+
+- Generate Retrospective Summary: Initiates a retrospective summary generation.
+
+![Note example](docs/screenshots/summary_command.png)
+
+## Development
+
+### Development Setup
+
+To set up the development environment for this plugin:
+
+1. Clone the Repository: Clone the plugin repository to your local machine.
+
+```sh
+git clone https://github.com/richardsd/retrospective-obsidian-plugin
+```
+
+2. Install Dependencies: Navigate to the plugin directory and install the required dependencies.
+
+```sh
+cd retrospective-plugin
+npm install
+```
+
+3. Build the Plugin: Compile the TypeScript code.
+
+```sh
+npm run build
+```
+
+4. Link the Plugin to Obsidian: Create a symlink in your Obsidian plugins folder to the development version of the plugin.
+
+```sh
+ln -s <path-to-cloned-repository> ~/.obsidian/plugins/retrospective-plugin
+```
+
+5. Reload the Plugin: Enable and reload the plugin from Obsidian's settings.
+
+### LMStudio Usage
+
+During development, LMStudio was used for testing the summarization features. LMStudio provides an easy way to manage and interact with local language models.
+
+If you're using LMStudio, ensure it is set up correctly and running to handle the summarization requests.
+
+## Generating Mock Data
+
+### Generate Mock Data for Daily Logs
+
+To generate mock data for daily logs:
+
+1. Ensure you have Python installed and accessible via the command line.
+2. Use the following npm command to run the script that converts the mock data to markdown files:
+
+```sh
+npm run generate-mocks
+```
+
+This command runs the Python script (`convert_to_markdown.py`) located in the `scripts` folder, using the JSON file (`daily_logs.json`) inside the `mocks` folder. The generated markdown files will be placed in the `obsidian_import` folder.
+
+![Note example](docs/screenshots/note_example.png)
+
+### Import Mock Data to Obsidian
+
+1. **Locate Your Vault Folder**: Identify the folder where your Obsidian vault is located. This is where all your notes are stored.
+2. **Move Markdown Files to the Vault**: Copy the generated markdown files (e.g., `2024-10-14.md`, `2024-10-15.md`) from the `obsidian_import` folder into the folder of your choice in your Obsidian vault.
+3. **Open Obsidian**: Launch Obsidian and navigate to the folder where you copied the markdown files. You should see each of the daily logs listed as individual notes.
+
+## FAQ / Troubleshooting
+
+### Common Issues
+
+- Network Errors: Ensure your API URL is correct and the service is accessible.
+
+- Missing API Key: Make sure to enter a valid API key in the settings.
+
+- Unsupported Models: Verify that the selected model is available through your API.
+
+### Troubleshooting Tips
+
+- Check API Endpoint: Ensure the endpoint is running and reachable.
+
+- Debugging: Use Obsidian's developer console to check for any plugin-related errors.
+
+## Contributing
+
+Contributions are welcome! If you'd like to contribute:
+
+- Submit Issues: Report bugs or suggest new features by creating issues on the GitHub repository.
+
+- Pull Requests: Fork the repository and submit a pull request with your changes.
+
+## License
+
+This plugin is licensed under the [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).

@@ -1,0 +1,39 @@
+/* Ribbon button container */
+.button-container {
+	display: flex;
+	margin-top: 20px;
+	gap: 10px;
+}
+
+/* Spinner Overlay */
+.spinner {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	border: 2px solid rgba(0, 0, 0, 0.1); /* Light grey for the spinner body */
+	border-top: 2px solid #000; /* Black for the spinning part */
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	scale: 0.7;
+}
+
+/* Updated style for active request button */
+.in-progress {
+	position: relative;
+	background-color: #ffecb3; /* Soft yellow to indicate that the request is active */
+	border: 1px solid #fbc02d; /* Dark yellow border for better visibility */
+	cursor: pointer; /* Allow interaction for cancelling the request */
+}
+
+/* Spinner Animation */
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
