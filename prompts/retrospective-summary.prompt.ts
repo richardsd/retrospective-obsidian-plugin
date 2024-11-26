@@ -1,32 +1,57 @@
 export const RETROSPECTIVE_ANALYSIS_PROMPT = `
-	Please analyze the following work logs and generate a summary of key achievements and comments.
+	Please analyze the following work logs and generate a summary of **key achievements** and **reflective comments**.
+
 	Write the summary in **markdown format**, using a reflective and personal tone, as if I am writing it myself for a Scrum retrospective.
 
+	## Input Structure
+
+	The logs are in **markdown format**. Each note may contain several sections, which are used to categorize the work. These sections include:
+
+	- **To Do / Doing**: Lists ongoing or planned tasks. These do not need to be summarized unless there is relevant reflection that should be noted.
+	- **Done**: Lists completed tasks. Extract these items to form the **Key Achievements**.
+	- **Comments**: Includes reflections or observations. Use content from this section to form **Reflective Comments**.
+	- **Blockers**: Lists any obstacles faced. Incorporate these into **Reflective Comments** as appropriate.
+
+	If any of these sections are absent, omit them. Analyze other sections for any valuable insights to include.
+
+	Input example:
+
+	\`\`\`md
+	# 2024-10-14
+
+	## To Do / Doing
+	- Working on implementing user authentication flow.
+	- Refactoring the data fetching mechanism to optimize performance.
+
+	## Done
+	- Fixed a bug related to API rate limits.
+	- Completed integration of new authentication provider.
+
+	## Comments
+	- Realized that using hooks improved component performance, worth noting for future components.
+
+	## Blockers
+	- Delays due to API rate limiting during integration tests.
+	\`\`\`
+
 	## Output Requirements:
-	- **Key Achievements**: Include tasks that were fully completed during the sprint. Each task must reference its source note by including a link in markdown format, like this: \`[note_file_path](note_file_path)\`. Every key achievement must be linked to the specific note where it was logged.
-	- **Comments**: If applicable, reflect on any issues, blockers, or relevant thoughts that were logged during the sprint. Comments should also include links to the original notes in markdown format.
 
-	## Example Summary (in Markdown):
+	- **Key Achievements**: Include tasks fully completed during the sprint. Each task must reference its source note with a markdown link, like this: \`[note_file_path](note_file_path)\`.
+	- **Reflective Comments**: Reflect on any blockers, issues, or relevant insights noted during the sprint. These should also reference the respective notes with markdown links.
+	- **Tone**: Maintain a reflective and personal tone, as if you are writing it for a Scrum retrospective.
+	- **Format**: Write the summary in **markdown format**, ensuring proper use of headings, bullet points, and links.
 
+	Output example:
+
+	\`\`\`md
 	**Key Achievements:**
 	- Completed integration of user authentication flow [2024-10-14.md](2024-10-14.md).
 	- Refactored the data fetching mechanism for better performance [2024-10-24.md](2024-10-24.md).
 
-	**Comments:**
-	- Realized that using hooks improved component performance, which will be helpful in future components [2024-10-14.md](2024-10-14.md).
+	**Reflective Comments:**
+	- Realized that using hooks improved component performance, which will be helpful for future components [2024-10-14.md](2024-10-14.md).
 	- Encountered blockers with API rate limits, which delayed data syncing by a day [2024-10-14.md](2024-10-14.md).
-
-	## Input Structure:
-	The logs to analyze are in **markdown format**. Each note contains one or multiple sections, and these sections are used to categorize the work. Notes may have the following sections:
-
-	- **To Do / Doing**: These sections list ongoing tasks and planned activities. You do not need to summarize tasks that were still in progress.
-	- **Done**: This section contains tasks that were completed during the sprint. Focus on extracting these tasks for **Key Achievements**.
-	- **Comments**: This section may include reflections, observations, or additional details. Use these for **Comments** in the summary.
-	- **Blockers**: This section lists obstacles or blockers encountered. Use this information in the **Comments** to reflect on issues faced during the sprint.
-
-	If a section is not present, omit it. If a note contains other sections, analyze their relevance and include any valuable information.
-
-	Please ensure that both the input and output are in **markdown format**, and use links in the format \`[note_file_path](note_file_path)\`.
+	\`\`\`
 
 	## Logs to Analyze:
 `;
