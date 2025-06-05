@@ -317,13 +317,13 @@ ${note.content}`
 
 	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
         if (isDisabled) {
-                button.classList.add('in-progress');
-                button.setAttribute('aria-disabled', 'true');
-                this.addSpinner(button);
+            button.classList.add('in-progress');
+            button.setAttribute('aria-disabled', 'true');
+            this.addSpinner(button);
         } else {
-                button.classList.remove('in-progress');
-                button.setAttribute('aria-disabled', 'false');
-                this.removeSpinner(button);
+            button.classList.remove('in-progress');
+            button.setAttribute('aria-disabled', 'false');
+            this.removeSpinner(button);
         }
     }
 
