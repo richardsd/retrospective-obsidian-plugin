@@ -1,43 +1,39 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
-import pLimit from 'p-limit';
-import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
-
-interface RetrospectivePluginSettings {
-	baseApiUrl: string;
-	apiKey: string;
-	selectedModel: string;
-}
-
-const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
-	baseApiUrl: 'http://127.0.0.1:1234',
-	apiKey: '',
-	selectedModel: '',
-};
+import { Plugin, Notice, TFolder } from 'obsidian';
+import SummaryController from './src/controllers/SummaryController';
+import { RetrospectivePluginSettings, loadSettings, saveSettings } from './src/settings';
+import { fetchAvailableModels } from './src/services/api';
+import { FolderPickerModal } from './src/ui/modals';
+import { RetrospectiveSettingTab } from './src/ui/settingTab';
 
 export default class RetrospectivePlugin extends Plugin {
-	settings: RetrospectivePluginSettings;
-	requestInProgress = false;
-	controller: AbortController | null = null;
+	settings!: RetrospectivePluginSettings;
+	controller!: SummaryController;
 	button: HTMLElement | null = null;
 	availableModels: string[] = [];
 
 	async onload() {
-		await this.loadSettings();
-		await this.fetchAvailableModels();
+		this.settings = await loadSettings(this);
+		this.controller = new SummaryController(this.app, this.settings);
+		await this.loadModels();
 		this.createRibbonButton();
-		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
-		this.addCommands();
+		this.addSettingTab(
+			new RetrospectiveSettingTab(this.app, {
+				settings: this.settings,
+				saveSettings: () => this.saveSettings(),
+				availableModels: this.availableModels,
+			})
+		);
+		this.addCommand({
+			id: 'generate-retrospective-command',
+			name: 'Generate Retrospective Summary',
+			callback: () => this.promptForFolder(),
+		});
 		this.registerFileExplorerContextMenu();
 	}
 
-	private async fetchAvailableModels() {
+	private async loadModels() {
 		try {
-			const response = await fetch(`${this.settings.baseApiUrl}/v1/models`);
-			if (!response.ok) {
-				throw new Error('Failed to fetch available models');
-			}
-			const data = await response.json();
-			this.availableModels = data.data.map((model: { id: string }) => model.id);
+			this.availableModels = await fetchAvailableModels(this.settings.baseApiUrl);
 			if (this.availableModels.length > 0 && !this.settings.selectedModel) {
 				this.settings.selectedModel = this.availableModels[0];
 				await this.saveSettings();
@@ -49,24 +45,21 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 
 	private createRibbonButton() {
-		this.button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', async () => {
-			if (this.requestInProgress) {
-				this.abortRequest();
+		this.button = this.addRibbonIcon('book', 'Generate Sprint Retrospective Summary', () => {
+			if (this.controller.inProgress) {
+				this.controller.abortRequest();
 				return;
 			}
-
-			// Get the active file and its parent folder if available
 			const activeFile = this.app.workspace.getActiveFile?.();
-			let defaultFolder: string | undefined = undefined;
+			let defaultFolder: string | undefined;
 			if (activeFile && activeFile.parent) {
 				defaultFolder = activeFile.parent.path;
 			}
-
 			new FolderPickerModal(
 				this.app,
-				selectedFolder => {
-					if (selectedFolder) {
-						this.startRequest(selectedFolder);
+				folder => {
+					if (folder) {
+						this.controller.startRequest(folder);
 					} else {
 						new Notice('No folder selected. Operation canceled.');
 					}
@@ -76,90 +69,10 @@ export default class RetrospectivePlugin extends Plugin {
 		});
 	}
 
-	private async startRequest(folderPath: string) {
-		if (!this.button) return;
-		if (this.controller) {
-			this.controller.abort();
-		}
-
-		this.requestInProgress = true;
-		this.controller = new AbortController();
-
-		this.toggleButtonState(this.button, true);
-		this.button.setAttribute('aria-label', 'Click to Cancel Current Request');
-		this.button.classList.add('in-progress');
-
-		const notesInFolder = this.getNotesInFolder(folderPath);
-
-		const limit = pLimit(5); // Limit the number of concurrent file reads to 5
-		const contentByNote = await Promise.all(
-			notesInFolder.map(note =>
-				limit(async () => {
-					return {
-						file: note,
-						content: await this.app.vault.read(note),
-					};
-				})
-			)
-		);
-
-		if (contentByNote.length === 0) {
-			this.endRequest();
-			return;
-		}
-
-		// Check if the summary file already exists
-		const summarizeFilePath = `${folderPath}/Retrospective Insights.md`;
-		const existingFile = this.app.vault.getAbstractFileByPath(summarizeFilePath);
-
-		if (existingFile) {
-			// Prompt user for action if the file exists
-			new RetrospectiveFileExistsModal(this.app, async action => {
-				if (action === 'append') {
-					await this.appendToFile(
-						summarizeFilePath,
-						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-					);
-					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
-						state: { mode: 'preview' },
-					});
-					await this.generateSummary(summarizeFilePath, contentByNote);
-				} else if (action === 'overwrite') {
-					await this.app.vault.modify(
-						existingFile as TFile,
-						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-					);
-					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
-						state: { mode: 'preview' },
-					});
-					await this.generateSummary(summarizeFilePath, contentByNote);
-				} else {
-					this.endRequest();
-				}
-			}).open();
-		} else {
-			// Create and open summary file in view mode if it does not exist
-			const summaryFile = await this.app.vault.create(
-				summarizeFilePath,
-				'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-			);
-			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: 'preview' } });
-			await this.generateSummary(summarizeFilePath, contentByNote);
-		}
-	}
-
-	private addCommands() {
-		this.addCommand({
-			id: 'generate-retrospective-command',
-			name: 'Generate Retrospective Summary',
-			callback: () => this.promptForFolder(),
-		});
-	}
-
 	private promptForFolder() {
-		new FolderPickerModal(this.app, selectedFolder => {
-			if (selectedFolder) {
-				this.startRequest(selectedFolder);
+		new FolderPickerModal(this.app, folder => {
+			if (folder) {
+				this.controller.startRequest(folder);
 			} else {
 				new Notice('No folder selected. Operation canceled.');
 			}
@@ -174,7 +87,7 @@ export default class RetrospectivePlugin extends Plugin {
 						item.setTitle('Generate Retrospective for this Folder')
 							.setIcon('book')
 							.onClick(() => {
-								this.startRequest(file.path);
+								this.controller.startRequest(file.path);
 							});
 					});
 				}
@@ -182,331 +95,7 @@ export default class RetrospectivePlugin extends Plugin {
 		);
 	}
 
-	private getNotesInFolder(folderPath: string): TFile[] {
-		const folder = this.app.vault.getAbstractFileByPath(folderPath);
-		if (!(folder instanceof TFolder)) {
-			new Notice('Invalid folder path');
-			return [];
-		}
-		return folder.children.filter(file => file instanceof TFile && !file.name.includes('Retrospective')) as TFile[];
-	}
-
-	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string }[]) {
-		try {
-			const response = await this.fetchSummary(contentByNote, true);
-			if (response.body) {
-				const reader = response.body.getReader();
-				const decoder = new TextDecoder('utf-8');
-				let partialContent = '';
-
-				while (true) {
-					const { done, value } = await reader.read();
-					if (done) break;
-					const chunk = decoder.decode(value, { stream: true });
-
-					// Extract and append only the content part from each chunk
-					const lines = chunk.split('\n');
-					for (const line of lines) {
-						if (line.trim() === 'data: [DONE]') {
-							continue;
-						}
-						if (line.trim().startsWith('data: ')) {
-							try {
-								const json = JSON.parse(line.replace('data: ', ''));
-								if (json.choices && json.choices[0].delta && json.choices[0].delta.content) {
-									partialContent += json.choices[0].delta.content;
-								}
-							} catch (e) {
-								console.warn('Failed to parse JSON:', e);
-							}
-						}
-					}
-
-					// Update the summary file with the latest content
-					await this.app.vault.modify(
-						(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
-						`${partialContent}\n\n---\n*This summary was AI-assisted.*`
-					);
-				}
-			} else {
-				new Notice(`Error: Unable to read response stream.`);
-			}
-		} catch (error) {
-			if (error.name === 'AbortError') {
-				new Notice('Summary generation aborted.');
-			} else {
-				console.error(error);
-				new Notice('Cannot summarize content. Please try again later.');
-			}
-		} finally {
-			this.endRequest();
-		}
-	}
-
-	private async fetchSummary(
-		contentByNote: { file: TFile; content: string }[],
-		stream: boolean = false
-	): Promise<Response> {
-		return fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-				Authorization: `Bearer ${this.settings.apiKey}`,
-			},
-			body: JSON.stringify({
-				model: this.settings.selectedModel,
-				messages: [
-					{
-						role: 'user',
-						content: [
-							RETROSPECTIVE_ANALYSIS_PROMPT,
-							contentByNote
-								.map(
-									note => `note_file_path: ${note.file.name}
-${note.content}`
-								)
-								.join('\n\n'),
-						].join('\n'),
-					},
-				],
-				stream: stream,
-			}),
-			signal: this.controller?.signal,
-		});
-	}
-
-	private abortRequest() {
-		if (this.controller) {
-			this.controller.abort();
-			this.controller = null;
-			this.requestInProgress = false;
-			new Notice('Request aborted successfully.');
-			this.endRequest();
-		}
-	}
-
-	private endRequest() {
-		if (!this.button) return;
-		this.requestInProgress = false;
-		this.controller = null;
-
-		this.toggleButtonState(this.button, false);
-		this.button.setAttribute('aria-label', 'Generate Sprint Retrospective Summary');
-		this.button.classList.remove('in-progress');
-	}
-
-	onunload() {
-		// nothing to do here for now
-	}
-
-	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-	}
-
 	async saveSettings() {
-		await this.saveData(this.settings);
-	}
-
-	private async appendToFile(filePath: string, content: string) {
-		const file = this.app.vault.getAbstractFileByPath(filePath);
-		if (file instanceof TFile) {
-			const existingContent = await this.app.vault.read(file);
-			await this.app.vault.modify(file, `${existingContent}\n${content}`);
-		}
-	}
-
-	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
-        if (isDisabled) {
-            button.classList.add('in-progress');
-            button.setAttribute('aria-disabled', 'true');
-            this.addSpinner(button);
-        } else {
-            button.classList.remove('in-progress');
-            button.setAttribute('aria-disabled', 'false');
-            this.removeSpinner(button);
-        }
-    }
-
-	private addSpinner(button: HTMLElement) {
-		const spinner = document.createElement('div');
-		spinner.className = 'spinner';
-		button.appendChild(spinner);
-	}
-
-	private removeSpinner(button: HTMLElement) {
-		const spinner = button.querySelector('.spinner');
-		if (spinner) button.removeChild(spinner);
-	}
-}
-
-class RetrospectiveFileExistsModal extends Modal {
-	onChoose: (action: 'append' | 'overwrite' | 'cancel') => void;
-
-	constructor(app: App, onChoose: (action: 'append' | 'overwrite' | 'cancel') => void) {
-		super(app);
-		this.onChoose = onChoose;
-	}
-
-	display() {
-		const { contentEl } = this;
-		contentEl.empty();
-
-		contentEl.createEl('h2', {
-			text: 'Retrospective Insights file already exists.',
-		});
-		contentEl.createEl('p', {
-			text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?',
-		});
-
-		const buttonContainer = contentEl.createDiv({
-			cls: 'button-container',
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Append').onClick(() => {
-			this.onChoose('append');
-			this.close();
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Overwrite').onClick(() => {
-			this.onChoose('overwrite');
-			this.close();
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onChoose('cancel');
-			this.close();
-		});
-	}
-
-	onOpen() {
-		this.display();
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
-	}
-}
-
-class RetrospectiveSettingTab extends PluginSettingTab {
-	plugin: RetrospectivePlugin;
-
-	constructor(app: App, plugin: RetrospectivePlugin) {
-		super(app, plugin);
-		this.plugin = plugin;
-	}
-
-	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('API Url')
-			.setDesc('The Url of the API endpoint to use for text summarization.')
-			.addText(text =>
-				text
-					.setPlaceholder(`${DEFAULT_SETTINGS.baseApiUrl}`)
-					.setValue(this.plugin?.settings?.baseApiUrl || DEFAULT_SETTINGS.baseApiUrl)
-					.onChange(async value => {
-						this.plugin.settings.baseApiUrl = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName('API Key')
-			.setDesc('The api key to access the summarization services.')
-			.addText(text =>
-				text
-					.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
-					.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
-					.onChange(async value => {
-						this.plugin.settings.apiKey = value;
-						await this.plugin.saveSettings();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName('Summarization Model')
-			.setDesc('The model used for text summarization.')
-			.addDropdown(dropdown => {
-				this.plugin.availableModels.forEach(model => {
-					dropdown.addOption(model, model);
-				});
-
-				dropdown
-					.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
-					.onChange(async value => {
-						this.plugin.settings.selectedModel = value;
-						await this.plugin.saveSettings();
-					});
-			});
-	}
-}
-
-class FolderPickerModal extends Modal {
-	onChoose: (folderPath: string | null) => void;
-	defaultFolder?: string;
-
-	constructor(app: App, onChoose: (folderPath: string | null) => void, defaultFolder?: string) {
-		super(app);
-		this.onChoose = onChoose;
-		this.defaultFolder = defaultFolder;
-	}
-
-	display() {
-		const { contentEl } = this;
-		contentEl.empty();
-
-		contentEl.createEl('h2', {
-			text: 'Select a Folder for Retrospective Analysis',
-		});
-
-		const folderList = this.getAllFolders();
-		const folderSelect = contentEl.createEl('select');
-
-		folderList.forEach(folder => {
-			const option = folderSelect.createEl('option', {
-				text: folder.path,
-			});
-			option.value = folder.path;
-		});
-
-		// Set default selection if provided
-		if (this.defaultFolder) {
-			folderSelect.value = this.defaultFolder;
-		}
-
-		contentEl.appendChild(folderSelect);
-
-		const buttonContainer = contentEl.createDiv({
-			cls: 'button-container',
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Select').onClick(() => {
-			const selectedFolderPath = folderSelect.value;
-			this.onChoose(selectedFolderPath);
-			this.close();
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onChoose(null);
-			this.close();
-		});
-	}
-
-	getAllFolders(): TFolder[] {
-		const allFiles = this.app.vault.getAllLoadedFiles();
-		return allFiles.filter(file => file instanceof TFolder) as TFolder[];
-	}
-
-	onOpen() {
-		this.display();
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
+		await saveSettings(this, this.settings);
 	}
 }
