@@ -316,16 +316,16 @@ ${note.content}`
 	}
 
 	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
-		if (isDisabled) {
-			button.classList.add('request-in-progress');
-			button.setAttribute('aria-disabled', 'true');
-			this.addSpinner(button);
-		} else {
-			button.classList.remove('request-in-progress');
-			button.setAttribute('aria-disabled', 'false');
-			this.removeSpinner(button);
-		}
-	}
+                if (isDisabled) {
+                        button.classList.add('in-progress');
+                        button.setAttribute('aria-disabled', 'true');
+                        this.addSpinner(button);
+                } else {
+                        button.classList.remove('in-progress');
+                        button.setAttribute('aria-disabled', 'false');
+                        this.removeSpinner(button);
+                }
+        }
 
 	private addSpinner(button: HTMLElement) {
 		const spinner = document.createElement('div');
