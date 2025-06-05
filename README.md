@@ -97,7 +97,7 @@ git clone https://github.com/richardsd/retrospective-obsidian-plugin
 2. Install Dependencies: Navigate to the plugin directory and install the required dependencies.
 
 ```sh
-cd retrospective-plugin
+cd retrospective-obsidian-plugin
 npm install
 ```
 
