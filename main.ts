@@ -157,13 +157,23 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 
 	private promptForFolder() {
-		new FolderPickerModal(this.app, selectedFolder => {
-			if (selectedFolder) {
-				this.startRequest(selectedFolder);
-			} else {
-				new Notice('No folder selected. Operation canceled.');
-			}
-		}).open();
+		const activeFile = this.app.workspace.getActiveFile?.();
+		let defaultFolder: string | undefined = undefined;
+		if (activeFile && activeFile.parent) {
+			defaultFolder = activeFile.parent.path;
+		}
+
+		new FolderPickerModal(
+			this.app,
+			selectedFolder => {
+				if (selectedFolder) {
+					this.startRequest(selectedFolder);
+				} else {
+					new Notice('No folder selected. Operation canceled.');
+				}
+			},
+			defaultFolder
+		).open();
 	}
 
 	private registerFileExplorerContextMenu() {
@@ -316,16 +326,16 @@ ${note.content}`
 	}
 
 	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
-        if (isDisabled) {
-            button.classList.add('in-progress');
-            button.setAttribute('aria-disabled', 'true');
-            this.addSpinner(button);
-        } else {
-            button.classList.remove('in-progress');
-            button.setAttribute('aria-disabled', 'false');
-            this.removeSpinner(button);
-        }
-    }
+		if (isDisabled) {
+			button.classList.add('in-progress');
+			button.setAttribute('aria-disabled', 'true');
+			this.addSpinner(button);
+		} else {
+			button.classList.remove('in-progress');
+			button.setAttribute('aria-disabled', 'false');
+			this.removeSpinner(button);
+		}
+	}
 
 	private addSpinner(button: HTMLElement) {
 		const spinner = document.createElement('div');
