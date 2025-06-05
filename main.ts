@@ -54,13 +54,25 @@ export default class RetrospectivePlugin extends Plugin {
 				this.abortRequest();
 				return;
 			}
-			new FolderPickerModal(this.app, selectedFolder => {
-				if (selectedFolder) {
-					this.startRequest(selectedFolder);
-				} else {
-					new Notice('No folder selected. Operation canceled.');
-				}
-			}).open();
+
+			// Get the active file and its parent folder if available
+			const activeFile = this.app.workspace.getActiveFile?.();
+			let defaultFolder: string | undefined = undefined;
+			if (activeFile && activeFile.parent) {
+				defaultFolder = activeFile.parent.path;
+			}
+
+			new FolderPickerModal(
+				this.app,
+				selectedFolder => {
+					if (selectedFolder) {
+						this.startRequest(selectedFolder);
+					} else {
+						new Notice('No folder selected. Operation canceled.');
+					}
+				},
+				defaultFolder
+			).open();
 		});
 	}
 
@@ -435,10 +447,12 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 
 class FolderPickerModal extends Modal {
 	onChoose: (folderPath: string | null) => void;
+	defaultFolder?: string;
 
-	constructor(app: App, onChoose: (folderPath: string | null) => void) {
+	constructor(app: App, onChoose: (folderPath: string | null) => void, defaultFolder?: string) {
 		super(app);
 		this.onChoose = onChoose;
+		this.defaultFolder = defaultFolder;
 	}
 
 	display() {
@@ -458,6 +472,11 @@ class FolderPickerModal extends Modal {
 			});
 			option.value = folder.path;
 		});
+
+		// Set default selection if provided
+		if (this.defaultFolder) {
+			folderSelect.value = this.defaultFolder;
+		}
 
 		contentEl.appendChild(folderSelect);
 
