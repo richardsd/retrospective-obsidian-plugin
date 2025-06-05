@@ -38,13 +38,28 @@ export const RETROSPECTIVE_ANALYSIS_PROMPT = `
 
 	- **Key Achievements**: Include tasks fully completed during the sprint. Each task must reference its source note with a markdown link, like this: \`[note_file_path](note_file_path)\`.
 	- **Reflective Comments**: Reflect on any blockers, issues, or relevant insights noted during the sprint. These should also reference the respective notes with markdown links.
-	- **Tone**: Maintain a reflective and personal tone, as if you are writing it for a Scrum retrospective.
-	- **Format**: Write the summary in **markdown format**, ensuring proper use of headings, bullet points, and links.
+        - **Tone**: Maintain a reflective and personal tone, as if you are writing it for a Scrum retrospective.
+        - **Format**: Write the summary in **markdown format**, ensuring proper use of headings, bullet points, and links.
+        - **Tags**: Include a YAML front matter block at the top of the summary listing tags that capture the overall sprint sentiment. Example:
+
+        \`\`\`md
+        ---
+        tags:
+          - frustration
+          - excitement
+        ---
+        \`\`\`
 
 	Output example:
 
-	\`\`\`md
-	**Key Achievements:**
+        \`\`\`md
+        ---
+        tags:
+          - frustration
+          - excitement
+        ---
+
+        **Key Achievements:**
 	- Completed integration of user authentication flow [2024-10-14.md](2024-10-14.md).
 	- Refactored the data fetching mechanism for better performance [2024-10-24.md](2024-10-24.md).
 
