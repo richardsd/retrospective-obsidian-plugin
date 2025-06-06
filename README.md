@@ -115,6 +115,13 @@ ln -s <path-to-cloned-repository> ~/.obsidian/plugins/retrospective-plugin
 
 5. Reload the Plugin: Enable and reload the plugin from Obsidian's settings.
 
+### Git Hooks
+
+This repository uses [Husky](https://typicode.github.io/husky/#/) to enforce code quality.
+
+- **pre-commit**: Formats staged files with Prettier and runs the test suite.
+- **pre-push**: Runs linting, formats the whole project, and executes the tests. A push is blocked if any of these steps fail.
+
 ### LMStudio Usage
 
 During development, LMStudio was used for testing the summarization features. LMStudio provides an easy way to manage and interact with local language models.
