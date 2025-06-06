@@ -6,12 +6,14 @@ interface RetrospectivePluginSettings {
 	baseApiUrl: string;
 	apiKey: string;
 	selectedModel: string;
+	retrospectiveFilename: string;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	baseApiUrl: 'http://127.0.0.1:1234',
 	apiKey: '',
 	selectedModel: '',
+	retrospectiveFilename: 'Retrospective Insights.md',
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -109,7 +111,7 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 
 		// Check if the summary file already exists
-		const summarizeFilePath = `${folderPath}/Retrospective Insights.md`;
+		const summarizeFilePath = `${folderPath}/${this.settings.retrospectiveFilename}`;
 		const existingFile = this.app.vault.getAbstractFileByPath(summarizeFilePath);
 
 		if (existingFile) {
@@ -198,7 +200,9 @@ export default class RetrospectivePlugin extends Plugin {
 			new Notice('Invalid folder path');
 			return [];
 		}
-		return folder.children.filter(file => file instanceof TFile && !file.name.includes('Retrospective')) as TFile[];
+		return folder.children.filter(
+			file => file instanceof TFile && file.name !== this.settings.retrospectiveFilename
+		) as TFile[];
 	}
 
 	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string }[]) {
@@ -452,6 +456,19 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName('Retrospective Filename')
+			.setDesc('The filename to store generated retrospectives.')
+			.addText(text =>
+				text
+					.setPlaceholder(`${DEFAULT_SETTINGS.retrospectiveFilename}`)
+					.setValue(this.plugin?.settings?.retrospectiveFilename || DEFAULT_SETTINGS.retrospectiveFilename)
+					.onChange(async value => {
+						this.plugin.settings.retrospectiveFilename = value;
+						await this.plugin.saveSettings();
+					})
+			);
 	}
 }
 
