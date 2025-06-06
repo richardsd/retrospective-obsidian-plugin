@@ -49,6 +49,8 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **API Key**: Set the API key required to authenticate with the summarization service.
 
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
+- **Retrospective Filename**: Default name of the file where summaries will be stored.
+- **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
 
 ![Note example](docs/screenshots/plugin_settings.png)
 
@@ -67,6 +69,8 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 ### File Selection
 
 - Upon clicking the icon, a modal will allow you to select a specific folder for analysis.
+
+- After choosing a folder, you'll be prompted for the summary filename. The dialog is pre-filled with the default value so you can quickly accept it or type a new one. Enable **Always Use Default Filename** in settings to skip this step.
 
 ![Note example](docs/screenshots/folder_selection.png)
 
