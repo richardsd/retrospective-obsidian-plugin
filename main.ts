@@ -66,26 +66,18 @@ export default class RetrospectivePlugin extends Plugin {
 				defaultFolder = activeFile.parent.path;
 			}
 
-			new FolderPickerModal(
+			new AnalysisOptionsModal(
 				this.app,
-				selectedFolder => {
-					if (selectedFolder) {
-						if (this.settings.alwaysUseDefaultFilename) {
-							this.startRequest(selectedFolder, this.settings.retrospectiveFilename);
-						} else {
-							new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
-								if (filename) {
-									this.startRequest(selectedFolder, filename);
-								} else {
-									new Notice('Operation canceled.');
-								}
-							}).open();
-						}
+				defaultFolder,
+				this.settings.retrospectiveFilename,
+				this.settings.alwaysUseDefaultFilename,
+				(folderPath, filename) => {
+					if (folderPath) {
+						this.startRequest(folderPath, filename);
 					} else {
 						new Notice('No folder selected. Operation canceled.');
 					}
-				},
-				defaultFolder
+				}
 			).open();
 		});
 	}
@@ -177,26 +169,18 @@ export default class RetrospectivePlugin extends Plugin {
 			defaultFolder = activeFile.parent.path;
 		}
 
-		new FolderPickerModal(
+		new AnalysisOptionsModal(
 			this.app,
-			selectedFolder => {
-				if (selectedFolder) {
-					if (this.settings.alwaysUseDefaultFilename) {
-						this.startRequest(selectedFolder, this.settings.retrospectiveFilename);
-					} else {
-						new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
-							if (filename) {
-								this.startRequest(selectedFolder, filename);
-							} else {
-								new Notice('Operation canceled.');
-							}
-						}).open();
-					}
+			defaultFolder,
+			this.settings.retrospectiveFilename,
+			this.settings.alwaysUseDefaultFilename,
+			(folderPath, filename) => {
+				if (folderPath) {
+					this.startRequest(folderPath, filename);
 				} else {
 					new Notice('No folder selected. Operation canceled.');
 				}
-			},
-			defaultFolder
+			}
 		).open();
 	}
 
@@ -208,17 +192,19 @@ export default class RetrospectivePlugin extends Plugin {
 						item.setTitle('Generate Retrospective for this Folder')
 							.setIcon('book')
 							.onClick(() => {
-								if (this.settings.alwaysUseDefaultFilename) {
-									this.startRequest(file.path, this.settings.retrospectiveFilename);
-								} else {
-									new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
-										if (filename) {
-											this.startRequest(file.path, filename);
+								new AnalysisOptionsModal(
+									this.app,
+									file.path,
+									this.settings.retrospectiveFilename,
+									this.settings.alwaysUseDefaultFilename,
+									(folderPath, filename) => {
+										if (folderPath) {
+											this.startRequest(folderPath, filename);
 										} else {
 											new Notice('Operation canceled.');
 										}
-									}).open();
-								}
+									}
+								).open();
 							});
 					});
 				}
@@ -432,38 +418,75 @@ class RetrospectiveFileExistsModal extends Modal {
 	}
 }
 
-class FilenamePromptModal extends Modal {
-	onSubmit: (filename: string | null) => void;
+class AnalysisOptionsModal extends Modal {
+	onSubmit: (folder: string | null, filename: string) => void;
+	defaultFolder?: string;
 	defaultFilename: string;
+	alwaysUseDefaultFilename: boolean;
 
-	constructor(app: App, defaultFilename: string, onSubmit: (filename: string | null) => void) {
+	constructor(
+		app: App,
+		defaultFolder: string | undefined,
+		defaultFilename: string,
+		alwaysUseDefaultFilename: boolean,
+		onSubmit: (folder: string | null, filename: string) => void
+	) {
 		super(app);
 		this.onSubmit = onSubmit;
+		this.defaultFolder = defaultFolder;
 		this.defaultFilename = defaultFilename;
+		this.alwaysUseDefaultFilename = alwaysUseDefaultFilename;
 	}
 
 	display() {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', { text: 'Choose Summary Filename' });
-		const input = contentEl.createEl('input', {
-			type: 'text',
-			value: this.defaultFilename,
+		contentEl.createEl('h2', {
+			text: 'Select Folder and Filename',
 		});
+
+		const folderList = this.getAllFolders();
+		const folderSelect = contentEl.createEl('select');
+		folderList.forEach(folder => {
+			const option = folderSelect.createEl('option', { text: folder.path });
+			option.value = folder.path;
+		});
+
+		if (this.defaultFolder) {
+			folderSelect.value = this.defaultFolder;
+		}
+
+		contentEl.appendChild(folderSelect);
+
+		let input: HTMLInputElement | null = null;
+		if (!this.alwaysUseDefaultFilename) {
+			contentEl.createEl('label', { text: 'Summary Filename' });
+			input = contentEl.createEl('input', {
+				type: 'text',
+				value: this.defaultFilename,
+			});
+		}
 
 		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
 
 		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
-			const value = input.value.trim();
-			this.onSubmit(value || this.defaultFilename);
+			const filename = this.alwaysUseDefaultFilename
+				? this.defaultFilename
+				: input?.value.trim() || this.defaultFilename;
+			this.onSubmit(folderSelect.value, filename);
 			this.close();
 		});
 
 		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onSubmit(null);
+			this.onSubmit(null, this.defaultFilename);
 			this.close();
 		});
+	}
+
+	getAllFolders(): TFolder[] {
+		const allFiles = this.app.vault.getAllLoadedFiles();
+		return allFiles.filter(file => file instanceof TFolder) as TFolder[];
 	}
 
 	onOpen() {
@@ -557,71 +580,5 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
-	}
-}
-
-class FolderPickerModal extends Modal {
-	onChoose: (folderPath: string | null) => void;
-	defaultFolder?: string;
-
-	constructor(app: App, onChoose: (folderPath: string | null) => void, defaultFolder?: string) {
-		super(app);
-		this.onChoose = onChoose;
-		this.defaultFolder = defaultFolder;
-	}
-
-	display() {
-		const { contentEl } = this;
-		contentEl.empty();
-
-		contentEl.createEl('h2', {
-			text: 'Select a Folder for Retrospective Analysis',
-		});
-
-		const folderList = this.getAllFolders();
-		const folderSelect = contentEl.createEl('select');
-
-		folderList.forEach(folder => {
-			const option = folderSelect.createEl('option', {
-				text: folder.path,
-			});
-			option.value = folder.path;
-		});
-
-		// Set default selection if provided
-		if (this.defaultFolder) {
-			folderSelect.value = this.defaultFolder;
-		}
-
-		contentEl.appendChild(folderSelect);
-
-		const buttonContainer = contentEl.createDiv({
-			cls: 'button-container',
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Select').onClick(() => {
-			const selectedFolderPath = folderSelect.value;
-			this.onChoose(selectedFolderPath);
-			this.close();
-		});
-
-		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onChoose(null);
-			this.close();
-		});
-	}
-
-	getAllFolders(): TFolder[] {
-		const allFiles = this.app.vault.getAllLoadedFiles();
-		return allFiles.filter(file => file instanceof TFolder) as TFolder[];
-	}
-
-	onOpen() {
-		this.display();
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
 	}
 }
