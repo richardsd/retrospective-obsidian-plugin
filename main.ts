@@ -7,6 +7,7 @@ interface RetrospectivePluginSettings {
 	apiKey: string;
 	selectedModel: string;
 	retrospectiveFilename: string;
+	alwaysUseDefaultFilename: boolean;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -14,6 +15,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	apiKey: '',
 	selectedModel: '',
 	retrospectiveFilename: 'Retrospective Insights.md',
+	alwaysUseDefaultFilename: false,
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -68,7 +70,17 @@ export default class RetrospectivePlugin extends Plugin {
 				this.app,
 				selectedFolder => {
 					if (selectedFolder) {
-						this.startRequest(selectedFolder);
+						if (this.settings.alwaysUseDefaultFilename) {
+							this.startRequest(selectedFolder, this.settings.retrospectiveFilename);
+						} else {
+							new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
+								if (filename) {
+									this.startRequest(selectedFolder, filename);
+								} else {
+									new Notice('Operation canceled.');
+								}
+							}).open();
+						}
 					} else {
 						new Notice('No folder selected. Operation canceled.');
 					}
@@ -78,7 +90,7 @@ export default class RetrospectivePlugin extends Plugin {
 		});
 	}
 
-	private async startRequest(folderPath: string) {
+	private async startRequest(folderPath: string, summaryFilename: string) {
 		if (!this.button) return;
 		if (this.controller) {
 			this.controller.abort();
@@ -91,7 +103,7 @@ export default class RetrospectivePlugin extends Plugin {
 		this.button.setAttribute('aria-label', 'Click to Cancel Current Request');
 		this.button.classList.add('in-progress');
 
-		const notesInFolder = this.getNotesInFolder(folderPath);
+		const notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
 
 		const limit = pLimit(5); // Limit the number of concurrent file reads to 5
 		const contentByNote = await Promise.all(
@@ -111,7 +123,7 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 
 		// Check if the summary file already exists
-		const summarizeFilePath = `${folderPath}/${this.settings.retrospectiveFilename}`;
+		const summarizeFilePath = `${folderPath}/${summaryFilename}`;
 		const existingFile = this.app.vault.getAbstractFileByPath(summarizeFilePath);
 
 		if (existingFile) {
@@ -169,7 +181,17 @@ export default class RetrospectivePlugin extends Plugin {
 			this.app,
 			selectedFolder => {
 				if (selectedFolder) {
-					this.startRequest(selectedFolder);
+					if (this.settings.alwaysUseDefaultFilename) {
+						this.startRequest(selectedFolder, this.settings.retrospectiveFilename);
+					} else {
+						new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
+							if (filename) {
+								this.startRequest(selectedFolder, filename);
+							} else {
+								new Notice('Operation canceled.');
+							}
+						}).open();
+					}
 				} else {
 					new Notice('No folder selected. Operation canceled.');
 				}
@@ -186,7 +208,17 @@ export default class RetrospectivePlugin extends Plugin {
 						item.setTitle('Generate Retrospective for this Folder')
 							.setIcon('book')
 							.onClick(() => {
-								this.startRequest(file.path);
+								if (this.settings.alwaysUseDefaultFilename) {
+									this.startRequest(file.path, this.settings.retrospectiveFilename);
+								} else {
+									new FilenamePromptModal(this.app, this.settings.retrospectiveFilename, filename => {
+										if (filename) {
+											this.startRequest(file.path, filename);
+										} else {
+											new Notice('Operation canceled.');
+										}
+									}).open();
+								}
 							});
 					});
 				}
@@ -194,15 +226,13 @@ export default class RetrospectivePlugin extends Plugin {
 		);
 	}
 
-	private getNotesInFolder(folderPath: string): TFile[] {
+	private getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
 		const folder = this.app.vault.getAbstractFileByPath(folderPath);
 		if (!(folder instanceof TFolder)) {
 			new Notice('Invalid folder path');
 			return [];
 		}
-		return folder.children.filter(
-			file => file instanceof TFile && file.name !== this.settings.retrospectiveFilename
-		) as TFile[];
+		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
 
 	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string }[]) {
@@ -402,6 +432,50 @@ class RetrospectiveFileExistsModal extends Modal {
 	}
 }
 
+class FilenamePromptModal extends Modal {
+	onSubmit: (filename: string | null) => void;
+	defaultFilename: string;
+
+	constructor(app: App, defaultFilename: string, onSubmit: (filename: string | null) => void) {
+		super(app);
+		this.onSubmit = onSubmit;
+		this.defaultFilename = defaultFilename;
+	}
+
+	display() {
+		const { contentEl } = this;
+		contentEl.empty();
+
+		contentEl.createEl('h2', { text: 'Choose Summary Filename' });
+		const input = contentEl.createEl('input', {
+			type: 'text',
+			value: this.defaultFilename,
+		});
+
+		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
+
+		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
+			const value = input.value.trim();
+			this.onSubmit(value || this.defaultFilename);
+			this.close();
+		});
+
+		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
+			this.onSubmit(null);
+			this.close();
+		});
+	}
+
+	onOpen() {
+		this.display();
+	}
+
+	onClose() {
+		const { contentEl } = this;
+		contentEl.empty();
+	}
+}
+
 class RetrospectiveSettingTab extends PluginSettingTab {
 	plugin: RetrospectivePlugin;
 
@@ -466,6 +540,20 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					.setValue(this.plugin?.settings?.retrospectiveFilename || DEFAULT_SETTINGS.retrospectiveFilename)
 					.onChange(async value => {
 						this.plugin.settings.retrospectiveFilename = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName('Always Use Default Filename')
+			.setDesc('Skip filename prompt and use the default filename for every summary.')
+			.addToggle(toggle =>
+				toggle
+					.setValue(
+						this.plugin?.settings?.alwaysUseDefaultFilename || DEFAULT_SETTINGS.alwaysUseDefaultFilename
+					)
+					.onChange(async value => {
+						this.plugin.settings.alwaysUseDefaultFilename = value;
 						await this.plugin.saveSettings();
 					})
 			);
