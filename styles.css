@@ -43,30 +43,50 @@
 
 /* Spinner Animation */
 @keyframes spin {
-        0% {
-                transform: rotate(0deg);
-        }
-        100% {
-                transform: rotate(360deg);
-        }
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
 }
 
 /* Larger, code-friendly textarea for analysis prompt */
 .analysis-prompt-textarea {
-       width: 100%;
-       min-height: 300px;
-       font-family: var(--font-monospace);
-       resize: vertical;
+	width: 100%;
+	min-height: 300px;
+	font-family: var(--font-monospace);
+	resize: vertical;
 }
 
 .analysis-prompt-modal-textarea {
-       width: 100%;
-       min-height: 400px;
-       font-family: var(--font-monospace);
-       resize: vertical;
+	width: 100%;
+	min-height: 400px;
+	font-family: var(--font-monospace);
+	resize: vertical;
 }
 
 /* Ensure the markdown editor fills the modal */
 .simplemde-container .CodeMirror {
-       min-height: 400px;
+	min-height: 400px;
+}
+
+/* Layout for the prompt editor modal */
+.prompt-editor-modal .modal-content {
+	width: 800px;
+	max-width: 800px;
+	max-height: 80vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.prompt-editor-modal .simplemde-container {
+	flex-grow: 1;
+}
+
+.prompt-editor-buttons {
+	position: sticky;
+	bottom: 0;
+	background-color: var(--background-primary);
+	padding-top: 10px;
 }
