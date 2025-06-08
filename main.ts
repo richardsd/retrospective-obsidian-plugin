@@ -442,12 +442,16 @@ class AnalysisOptionsModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', {
+		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
+
+		container.createEl('h2', {
 			text: 'Select Folder and Filename',
 		});
 
 		const folderList = this.getAllFolders();
-		const folderSelect = contentEl.createEl('select');
+		const folderRow = container.createDiv({ cls: 'option-row' });
+		folderRow.createEl('label', { text: 'Folder' });
+		const folderSelect = folderRow.createEl('select');
 		folderList.forEach(folder => {
 			const option = folderSelect.createEl('option', { text: folder.path });
 			option.value = folder.path;
@@ -457,18 +461,17 @@ class AnalysisOptionsModal extends Modal {
 			folderSelect.value = this.defaultFolder;
 		}
 
-		contentEl.appendChild(folderSelect);
-
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
-			contentEl.createEl('label', { text: 'Summary Filename' });
-			input = contentEl.createEl('input', {
+			const fileRow = container.createDiv({ cls: 'option-row' });
+			fileRow.createEl('label', { text: 'Summary Filename' });
+			input = fileRow.createEl('input', {
 				type: 'text',
 				value: this.defaultFilename,
 			});
 		}
 
-		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
+		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
 		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
 			const filename = this.alwaysUseDefaultFilename
