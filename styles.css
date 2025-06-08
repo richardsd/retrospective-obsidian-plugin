@@ -54,7 +54,14 @@
 /* Larger, code-friendly textarea for analysis prompt */
 .analysis-prompt-textarea {
        width: 100%;
-       min-height: 150px;
+       min-height: 200px;
+       font-family: var(--font-monospace);
+       resize: vertical;
+}
+
+.analysis-prompt-modal-textarea {
+       width: 100%;
+       min-height: 300px;
        font-family: var(--font-monospace);
        resize: vertical;
 }

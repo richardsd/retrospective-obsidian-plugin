@@ -504,6 +504,46 @@ class AnalysisOptionsModal extends Modal {
 	}
 }
 
+class PromptEditorModal extends Modal {
+       value: string;
+       onSave: (value: string) => void;
+       textareaEl: HTMLTextAreaElement | null = null;
+
+       constructor(app: App, initial: string, onSave: (value: string) => void) {
+               super(app);
+               this.value = initial;
+               this.onSave = onSave;
+       }
+
+       onOpen() {
+               const { contentEl } = this;
+               contentEl.empty();
+
+               contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
+               this.textareaEl = contentEl.createEl('textarea', {
+                       text: this.value,
+               });
+               this.textareaEl.addClass('analysis-prompt-modal-textarea');
+
+               const buttons = contentEl.createDiv({ cls: 'button-container' });
+               new ButtonComponent(buttons)
+                       .setButtonText('Save')
+                       .onClick(() => {
+                               this.value = this.textareaEl?.value || '';
+                               this.onSave(this.value);
+                               this.close();
+                       });
+               new ButtonComponent(buttons)
+                       .setButtonText('Cancel')
+                       .onClick(() => this.close());
+       }
+
+       onClose() {
+               const { contentEl } = this;
+               contentEl.empty();
+       }
+}
+
 class RetrospectiveSettingTab extends PluginSettingTab {
 	plugin: RetrospectivePlugin;
 
@@ -597,9 +637,24 @@ class RetrospectiveSettingTab extends PluginSettingTab {
                                                await this.plugin.saveSettings();
                                        });
                                text.inputEl.style.width = '100%';
-                               text.inputEl.style.minHeight = '150px';
+                               text.inputEl.style.minHeight = '200px';
                                text.inputEl.style.fontFamily = 'var(--font-monospace)';
                                text.inputEl.addClass('analysis-prompt-textarea');
+                       })
+                       .addExtraButton(btn => {
+                               btn.setIcon('pencil');
+                               btn.setTooltip('Open larger editor');
+                               btn.onClick(() => {
+                                       new PromptEditorModal(
+                                               this.app,
+                                               this.plugin.settings.analysisPrompt,
+                                               async value => {
+                                                       this.plugin.settings.analysisPrompt = value;
+                                                       await this.plugin.saveSettings();
+                                                       text.setValue(value);
+                                               }
+                                       ).open();
+                               });
                        });
 	}
 }
