@@ -43,10 +43,30 @@
 
 /* Spinner Animation */
 @keyframes spin {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
-		transform: rotate(360deg);
-	}
+        0% {
+                transform: rotate(0deg);
+        }
+        100% {
+                transform: rotate(360deg);
+        }
+}
+
+/* Larger, code-friendly textarea for analysis prompt */
+.analysis-prompt-textarea {
+       width: 100%;
+       min-height: 300px;
+       font-family: var(--font-monospace);
+       resize: vertical;
+}
+
+.analysis-prompt-modal-textarea {
+       width: 100%;
+       min-height: 400px;
+       font-family: var(--font-monospace);
+       resize: vertical;
+}
+
+/* Ensure the markdown editor fills the modal */
+.simplemde-container .CodeMirror {
+       min-height: 400px;
 }
