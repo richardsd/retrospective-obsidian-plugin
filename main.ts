@@ -445,12 +445,12 @@ class AnalysisOptionsModal extends Modal {
 		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
 
 		container.createEl('h2', {
-			text: 'Select Folder and Filename',
+			text: 'Choose Analysis Folder and Summary Filename',
 		});
 
 		const folderList = this.getAllFolders();
 		const folderRow = container.createDiv({ cls: 'option-row' });
-		folderRow.createEl('label', { text: 'Folder' });
+		folderRow.createEl('label', { text: 'Analysis Folder' });
 		const folderSelect = folderRow.createEl('select');
 		folderList.forEach(folder => {
 			const option = folderSelect.createEl('option', { text: folder.path });
