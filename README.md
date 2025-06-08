@@ -68,7 +68,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 ### File Selection
 
-- Upon clicking the icon, a single modal lets you select the folder for analysis and specify the summary filename. The filename field is pre-filled with the default value so you can simply confirm or change it. When **Always Use Default Filename** is enabled, only the folder selection is shown.
+- Upon clicking the icon, a modal prompts you to choose the analysis folder and summary filename. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder selection is shown.
 
 ![Note example](docs/screenshots/folder_selection.png)
 
