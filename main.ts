@@ -8,6 +8,7 @@ interface RetrospectivePluginSettings {
 	selectedModel: string;
 	retrospectiveFilename: string;
 	alwaysUseDefaultFilename: boolean;
+	analysisPrompt: string;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -16,6 +17,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	selectedModel: '',
 	retrospectiveFilename: 'Retrospective Insights.md',
 	alwaysUseDefaultFilename: false,
+	analysisPrompt: RETROSPECTIVE_ANALYSIS_PROMPT,
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -289,7 +291,7 @@ export default class RetrospectivePlugin extends Plugin {
 					{
 						role: 'user',
 						content: [
-							RETROSPECTIVE_ANALYSIS_PROMPT,
+							this.settings.analysisPrompt,
 							contentByNote
 								.map(
 									note => `note_file_path: ${note.file.name}
@@ -580,6 +582,18 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					)
 					.onChange(async value => {
 						this.plugin.settings.alwaysUseDefaultFilename = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName('Analysis Prompt')
+			.setDesc('Customize the prompt used when generating summaries.')
+			.addTextArea(text =>
+				text
+					.setValue(this.plugin?.settings?.analysisPrompt || DEFAULT_SETTINGS.analysisPrompt)
+					.onChange(async value => {
+						this.plugin.settings.analysisPrompt = value;
 						await this.plugin.saveSettings();
 					})
 			);
