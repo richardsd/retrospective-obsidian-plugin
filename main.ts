@@ -537,9 +537,10 @@ class PromptEditorModal extends Modal {
 
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
 
-		const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
-		this.textareaEl = editorContainer.createEl('textarea');
-		this.textareaEl.addClass('analysis-prompt-modal-textarea');
+               const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
+               this.textareaEl = editorContainer.createEl('textarea');
+               this.textareaEl.addClass('analysis-prompt-modal-textarea');
+               this.textareaEl.value = this.value;
 
 		this.editor = new SimpleMDE({
 			element: this.textareaEl,
