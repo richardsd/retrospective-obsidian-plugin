@@ -19,7 +19,7 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 ### Requirements
 
 - **Obsidian Version**: Requires Obsidian **0.15.0 or higher**.
-- **Node.js**: Recommended Node **18.x** or newer for build and dev scripts.
+- **Node.js**: Recommended Node **22.x** or newer for build and dev scripts.
 - **Python**: Python **3.8+** for generating mock data.
 - **API Endpoint**: Ensure you have an API endpoint that provides summarization capabilities.
 
