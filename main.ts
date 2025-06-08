@@ -586,16 +586,20 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					})
 			);
 
-		new Setting(containerEl)
-			.setName('Analysis Prompt')
-			.setDesc('Customize the prompt used when generating summaries.')
-			.addTextArea(text =>
-				text
-					.setValue(this.plugin?.settings?.analysisPrompt || DEFAULT_SETTINGS.analysisPrompt)
-					.onChange(async value => {
-						this.plugin.settings.analysisPrompt = value;
-						await this.plugin.saveSettings();
-					})
-			);
+               new Setting(containerEl)
+                       .setName('Analysis Prompt')
+                       .setDesc('Customize the prompt used when generating summaries.')
+                       .addTextArea(text => {
+                               text
+                                       .setValue(this.plugin?.settings?.analysisPrompt || DEFAULT_SETTINGS.analysisPrompt)
+                                       .onChange(async value => {
+                                               this.plugin.settings.analysisPrompt = value;
+                                               await this.plugin.saveSettings();
+                                       });
+                               text.inputEl.style.width = '100%';
+                               text.inputEl.style.minHeight = '150px';
+                               text.inputEl.style.fontFamily = 'var(--font-monospace)';
+                               text.inputEl.addClass('analysis-prompt-textarea');
+                       });
 	}
 }
