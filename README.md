@@ -18,9 +18,10 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 ### Requirements
 
-- Obsidian Version: This plugin requires Obsidian version 0.12.0 or higher.
-
-- Dependencies: Ensure you have an API endpoint to connect to, which provides summarization capabilities.
+- **Obsidian Version**: Requires Obsidian **0.15.0 or higher**.
+- **Node.js**: Recommended Node **18.x** or newer for build and dev scripts.
+- **Python**: Python **3.8+** for generating mock data.
+- **API Endpoint**: Ensure you have an API endpoint that provides summarization capabilities.
 
 ### Installation Steps
 
@@ -32,11 +33,10 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Enable the plugin from the Obsidian settings under Community Plugins.
 
-<!-- #### From Obsidian Plugin Browser (if available):
+#### From the Obsidian Plugin Browser (if available):
 
-- Search for "Retrospective Plugin" in the Community Plugins section.
-
-- Install and enable the plugin. -->
+- Search for **"Retrospective Plugin"** in the Community Plugins section.
+- Install and enable the plugin directly from Obsidian.
 
 ## Configuration
 
@@ -82,6 +82,8 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 - Generate Retrospective Summary: Initiates a retrospective summary generation.
 
+The generated summary is saved as **`Retrospective Insights.md`** inside the selected folder.
+
 ![Note example](docs/screenshots/summary_command.png)
 
 ## Development
@@ -117,6 +119,18 @@ ln -s <path-to-cloned-repository> ~/.obsidian/plugins/retrospective-plugin
 
 5. Reload the Plugin: Enable and reload the plugin from Obsidian's settings.
 
+6. Start the Development Server: Run the plugin in watch mode.
+
+```sh
+npm run dev
+```
+
+7. Run Tests: Execute the Jest test suite.
+
+```sh
+npm test
+```
+
 ### Git Hooks
 
 This repository uses [Husky](https://typicode.github.io/husky/#/) to enforce code quality.
@@ -126,7 +140,7 @@ This repository uses [Husky](https://typicode.github.io/husky/#/) to enforce cod
 
 ### LMStudio Usage
 
-During development, LMStudio was used for testing the summarization features. LMStudio provides an easy way to manage and interact with local language models.
+During development, [LMStudio](https://lmstudio.ai/) was used for testing the summarization features. LMStudio provides an easy way to manage and interact with local language models.
 
 If you're using LMStudio, ensure it is set up correctly and running to handle the summarization requests.
 
@@ -168,6 +182,7 @@ This command runs the Python script (`convert_to_markdown.py`) located in the `s
 - Check API Endpoint: Ensure the endpoint is running and reachable.
 
 - Debugging: Use Obsidian's developer console to check for any plugin-related errors.
+- Check the console logs for detailed error messages if summarization fails.
 
 ## Contributing
 
@@ -176,6 +191,22 @@ Contributions are welcome! If you'd like to contribute:
 - Submit Issues: Report bugs or suggest new features by creating issues on the GitHub repository.
 
 - Pull Requests: Fork the repository and submit a pull request with your changes.
+
+### Development Guidelines
+
+1. Install dependencies with `npm install`.
+2. Format code before committing:
+
+```sh
+npm run format
+```
+
+3. Lint and run the test suite:
+
+```sh
+npm run lint
+npm test
+```
 
 ## License
 
