@@ -5,6 +5,19 @@
 	gap: 10px;
 }
 
+/* Layout for analysis options modal */
+.analysis-options-container {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.option-row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
 /* Spinner Overlay */
 .spinner {
 	position: absolute;
