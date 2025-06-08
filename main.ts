@@ -1,4 +1,18 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
+import {
+	App,
+	Plugin,
+	PluginSettingTab,
+	Setting,
+	TFile,
+	Notice,
+	Modal,
+	ButtonComponent,
+	TFolder,
+	TextAreaComponent,
+} from 'obsidian';
+import SimpleMDE from 'simplemde';
+
+import 'simplemde/dist/simplemde.min.css';
 import pLimit from 'p-limit';
 import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
 
@@ -8,6 +22,7 @@ interface RetrospectivePluginSettings {
 	selectedModel: string;
 	retrospectiveFilename: string;
 	alwaysUseDefaultFilename: boolean;
+	analysisPrompt: string;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -16,6 +31,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	selectedModel: '',
 	retrospectiveFilename: 'Retrospective Insights.md',
 	alwaysUseDefaultFilename: false,
+	analysisPrompt: RETROSPECTIVE_ANALYSIS_PROMPT,
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -289,7 +305,7 @@ export default class RetrospectivePlugin extends Plugin {
 					{
 						role: 'user',
 						content: [
-							RETROSPECTIVE_ANALYSIS_PROMPT,
+							this.settings.analysisPrompt,
 							contentByNote
 								.map(
 									note => `note_file_path: ${note.file.name}
@@ -502,6 +518,59 @@ class AnalysisOptionsModal extends Modal {
 	}
 }
 
+class PromptEditorModal extends Modal {
+	value: string;
+	onSave: (value: string) => void;
+	editor: SimpleMDE | null = null;
+	textareaEl: HTMLTextAreaElement | null = null;
+
+	constructor(app: App, initial: string, onSave: (value: string) => void) {
+		super(app);
+		this.value = initial;
+		this.onSave = onSave;
+	}
+
+	onOpen() {
+		const { contentEl, modalEl } = this;
+		modalEl.addClass('prompt-editor-modal');
+		contentEl.empty();
+
+		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
+
+		const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
+		this.textareaEl = editorContainer.createEl('textarea');
+		this.textareaEl.addClass('analysis-prompt-modal-textarea');
+
+		this.editor = new SimpleMDE({
+			element: this.textareaEl,
+			initialValue: this.value,
+			spellChecker: false,
+			status: false,
+			autoDownloadFontAwesome: false,
+		});
+
+		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
+		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
+			this.editor?.value(DEFAULT_SETTINGS.analysisPrompt);
+		});
+		new ButtonComponent(buttons).setButtonText('Save').onClick(() => {
+			this.value = this.editor?.value() || '';
+			this.onSave(this.value);
+			this.close();
+		});
+		new ButtonComponent(buttons).setButtonText('Cancel').onClick(() => this.close());
+	}
+
+	onClose() {
+		if (this.editor) {
+			this.editor.toTextArea();
+			this.editor = null;
+		}
+		const { contentEl } = this;
+		contentEl.empty();
+	}
+}
+
 class RetrospectiveSettingTab extends PluginSettingTab {
 	plugin: RetrospectivePlugin;
 
@@ -583,5 +652,44 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
+
+		let promptEditor: TextAreaComponent;
+		new Setting(containerEl)
+			.setName('Analysis Prompt')
+			.setDesc('Customize the prompt used when generating summaries.')
+			.addTextArea(cb => {
+				promptEditor = cb as TextAreaComponent;
+				promptEditor
+					.setValue(this.plugin?.settings?.analysisPrompt || DEFAULT_SETTINGS.analysisPrompt)
+					.onChange(async value => {
+						this.plugin.settings.analysisPrompt = value;
+						await this.plugin.saveSettings();
+					});
+				promptEditor.inputEl.style.width = '100%';
+				promptEditor.inputEl.style.minHeight = '300px';
+				promptEditor.inputEl.style.fontFamily = 'var(--font-monospace)';
+				promptEditor.inputEl.addClass('analysis-prompt-textarea');
+			})
+			.addExtraButton(btn => {
+				btn.setIcon('pencil');
+				btn.setTooltip('Open larger editor');
+				btn.onClick(() => {
+					new PromptEditorModal(this.app, this.plugin.settings.analysisPrompt, async value => {
+						this.plugin.settings.analysisPrompt = value;
+						await this.plugin.saveSettings();
+						promptEditor.setValue(value);
+					}).open();
+				});
+			})
+			.addExtraButton(btn => {
+				btn.setIcon('rotate-ccw');
+				btn.setTooltip('Reset to default');
+				btn.onClick(async () => {
+					const def = DEFAULT_SETTINGS.analysisPrompt;
+					this.plugin.settings.analysisPrompt = def;
+					await this.plugin.saveSettings();
+					promptEditor.setValue(def);
+				});
+			});
 	}
 }
