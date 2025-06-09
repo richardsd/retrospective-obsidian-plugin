@@ -542,13 +542,17 @@ class PromptEditorModal extends Modal {
                this.textareaEl.addClass('analysis-prompt-modal-textarea');
                this.textareaEl.value = this.value;
 
-		this.editor = new SimpleMDE({
-			element: this.textareaEl,
-			initialValue: this.value,
-			spellChecker: false,
-			status: false,
-			autoDownloadFontAwesome: false,
-		});
+                this.editor = new SimpleMDE({
+                        element: this.textareaEl,
+                        initialValue: this.value,
+                        spellChecker: false,
+                        status: false,
+                        autoDownloadFontAwesome: false,
+                        forceSync: true,
+                });
+
+               // ensure content is editable by explicitly setting the value
+               this.editor.value(this.value);
 
 		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
 		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
