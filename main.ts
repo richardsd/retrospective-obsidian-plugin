@@ -75,7 +75,7 @@ export default class RetrospectivePlugin extends Plugin {
 					if (folderPath) {
 						this.startRequest(folderPath, filename);
 					} else {
-						new Notice('No folder selected. Operation canceled.');
+						new Notice('No folder was selected. Request canceled.');
 					}
 				}
 			).open();
@@ -92,7 +92,7 @@ export default class RetrospectivePlugin extends Plugin {
 		this.controller = new AbortController();
 
 		this.toggleButtonState(this.button, true);
-		this.button.setAttribute('aria-label', 'Click to Cancel Current Request');
+		this.button.setAttribute('aria-label', 'Click to cancel the current request');
 		this.button.classList.add('in-progress');
 
 		const notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
@@ -178,7 +178,7 @@ export default class RetrospectivePlugin extends Plugin {
 				if (folderPath) {
 					this.startRequest(folderPath, filename);
 				} else {
-					new Notice('No folder selected. Operation canceled.');
+					new Notice('No folder was selected. Request canceled.');
 				}
 			}
 		).open();
@@ -201,7 +201,7 @@ export default class RetrospectivePlugin extends Plugin {
 										if (folderPath) {
 											this.startRequest(folderPath, filename);
 										} else {
-											new Notice('Operation canceled.');
+											new Notice('Request canceled.');
 										}
 									}
 								).open();
@@ -215,7 +215,7 @@ export default class RetrospectivePlugin extends Plugin {
 	private getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
 		const folder = this.app.vault.getAbstractFileByPath(folderPath);
 		if (!(folder instanceof TFolder)) {
-			new Notice('Invalid folder path');
+			new Notice('Invalid folder path provided.');
 			return [];
 		}
 		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
@@ -259,14 +259,14 @@ export default class RetrospectivePlugin extends Plugin {
 					);
 				}
 			} else {
-				new Notice(`Error: Unable to read response stream.`);
+				new Notice(`Error: Could not read response stream.`);
 			}
 		} catch (error) {
 			if (error.name === 'AbortError') {
-				new Notice('Summary generation aborted.');
+				new Notice('Summary generation canceled.');
 			} else {
 				console.error(error);
-				new Notice('Cannot summarize content. Please try again later.');
+				new Notice('Could not generate summary. Please try again later.');
 			}
 		} finally {
 			this.endRequest();
@@ -310,7 +310,7 @@ ${note.content}`
 			this.controller.abort();
 			this.controller = null;
 			this.requestInProgress = false;
-			new Notice('Request aborted successfully.');
+			new Notice('The request was canceled.');
 			this.endRequest();
 		}
 	}
@@ -445,7 +445,7 @@ class AnalysisOptionsModal extends Modal {
 		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
 
 		container.createEl('h2', {
-			text: 'Choose Analysis Folder and Summary Filename',
+			text: 'Choose Analysis Folder and Summary File Name',
 		});
 
 		const folderList = this.getAllFolders();
@@ -464,7 +464,7 @@ class AnalysisOptionsModal extends Modal {
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
 			const fileRow = container.createDiv({ cls: 'option-row' });
-			fileRow.createEl('label', { text: 'Summary Filename' });
+			fileRow.createEl('label', { text: 'Summary File Name' });
 			input = fileRow.createEl('input', {
 				type: 'text',
 				value: this.defaultFilename,
@@ -517,7 +517,7 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('API Url')
-			.setDesc('The Url of the API endpoint to use for text summarization.')
+			.setDesc('URL of the API endpoint for text summarization.')
 			.addText(text =>
 				text
 					.setPlaceholder(`${DEFAULT_SETTINGS.baseApiUrl}`)
@@ -530,7 +530,7 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('API Key')
-			.setDesc('The api key to access the summarization services.')
+			.setDesc('API key used to access the summarization service.')
 			.addText(text =>
 				text
 					.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
@@ -558,8 +558,8 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName('Retrospective Filename')
-			.setDesc('The filename to store generated retrospectives.')
+			.setName('Default Retrospective File Name')
+			.setDesc('File name used when saving summaries by default.')
 			.addText(text =>
 				text
 					.setPlaceholder(`${DEFAULT_SETTINGS.retrospectiveFilename}`)
@@ -572,7 +572,7 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Always Use Default Filename')
-			.setDesc('Skip filename prompt and use the default filename for every summary.')
+			.setDesc('Always use the default file name without prompting.')
 			.addToggle(toggle =>
 				toggle
 					.setValue(
