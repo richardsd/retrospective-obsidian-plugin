@@ -21,8 +21,8 @@ class ErrorModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: 'Analysis Error' });
-		contentEl.createEl('pre', { text: this.message });
+		contentEl.createEl('h2', { text: 'Summarization Error' });
+		contentEl.createEl('p', { text: this.message });
 	}
 
 	onClose() {
@@ -287,12 +287,12 @@ export default class RetrospectivePlugin extends Plugin {
 				new Notice('Summary generation canceled.');
 			} else {
 				console.error('Summary generation error:', error);
-				const errorMessage = error.message ?? 'Unknown error';
+				const friendlyMessage = 'Summarization service not available. Try again later.';
 				await this.app.vault.modify(
 					(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
-					`*Error generating summary:* ${errorMessage}`
+					`*Error generating summary:* ${friendlyMessage}`
 				);
-				new ErrorModal(this.app, errorMessage).open();
+				new ErrorModal(this.app, friendlyMessage).open();
 			}
 		} finally {
 			this.endRequest();
@@ -331,18 +331,19 @@ ${note.content}`
 		});
 
 		if (!response.ok) {
-			let message = response.statusText;
+			let detailedMessage = response.statusText;
 			try {
 				const data = await response.json();
-				if (data.error?.message) message = data.error.message;
+				if (data.error?.message) detailedMessage = data.error.message;
 			} catch {
 				try {
-					message = await response.text();
+					detailedMessage = await response.text();
 				} catch {
 					// ignore
 				}
 			}
-			throw new Error(`Request failed with status ${response.status}: ${message}`);
+			console.error(`Summarization request failed ${response.status}: ${detailedMessage}`);
+			throw new Error('Summarization service not available. Try again later.');
 		}
 
 		return response;
