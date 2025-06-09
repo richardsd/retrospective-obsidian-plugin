@@ -10,6 +10,27 @@ interface RetrospectivePluginSettings {
 	alwaysUseDefaultFilename: boolean;
 }
 
+class ErrorModal extends Modal {
+	message: string;
+
+	constructor(app: App, message: string) {
+		super(app);
+		this.message = message;
+	}
+
+	onOpen() {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.createEl('h2', { text: 'Analysis Error' });
+		contentEl.createEl('pre', { text: this.message });
+	}
+
+	onClose() {
+		const { contentEl } = this;
+		contentEl.empty();
+	}
+}
+
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	baseApiUrl: 'http://127.0.0.1:1234',
 	apiKey: '',
@@ -265,8 +286,13 @@ export default class RetrospectivePlugin extends Plugin {
 			if (error.name === 'AbortError') {
 				new Notice('Summary generation aborted.');
 			} else {
-				console.error(error);
-				new Notice('Cannot summarize content. Please try again later.');
+				console.error('Summary generation error:', error);
+				const errorMessage = error.message ?? 'Unknown error';
+				await this.app.vault.modify(
+					(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
+					`*Error generating summary:* ${errorMessage}`
+				);
+				new ErrorModal(this.app, errorMessage).open();
 			}
 		} finally {
 			this.endRequest();
@@ -277,7 +303,7 @@ export default class RetrospectivePlugin extends Plugin {
 		contentByNote: { file: TFile; content: string }[],
 		stream: boolean = false
 	): Promise<Response> {
-		return fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
+		const response = await fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -303,6 +329,23 @@ ${note.content}`
 			}),
 			signal: this.controller?.signal,
 		});
+
+		if (!response.ok) {
+			let message = response.statusText;
+			try {
+				const data = await response.json();
+				if (data.error?.message) message = data.error.message;
+			} catch {
+				try {
+					message = await response.text();
+				} catch {
+					// ignore
+				}
+			}
+			throw new Error(`Request failed with status ${response.status}: ${message}`);
+		}
+
+		return response;
 	}
 
 	private abortRequest() {
