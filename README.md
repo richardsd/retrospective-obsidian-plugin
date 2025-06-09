@@ -49,7 +49,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **API Key**: Set the API key required to authenticate with the summarization service.
 
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
-- **Retrospective Filename**: Default name of the file where summaries will be stored.
+- **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
 
 ![Note example](docs/screenshots/plugin_settings.png)
@@ -68,7 +68,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 ### File Selection
 
-- Upon clicking the icon, a modal prompts you to choose the analysis folder and summary filename. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder selection is shown.
+- Upon clicking the icon, a modal prompts you to choose the analysis folder and summary file name. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder selection is shown.
 
 ![Note example](docs/screenshots/folder_selection.png)
 
@@ -76,7 +76,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 ### Abort Request
 
-- If a request is in progress, click the Cancel button to abort the summary generation.
+- If a request is in progress, click **Cancel** to stop the summary generation.
 
 ### Commands
 
