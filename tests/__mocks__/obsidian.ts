@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
 export class Modal {
 	app: any;
 	contentEl: HTMLElement;
@@ -121,10 +122,10 @@ export class Plugin {
 export class PluginSettingTab {}
 export class Setting {
 	constructor(public containerEl: HTMLElement) {}
-	setName(name: string) {
+	setName(_name: string) {
 		return this;
 	}
-	setDesc(desc: string) {
+	setDesc(_desc: string) {
 		return this;
 	}
 	addText(cb: (el: any) => void) {
