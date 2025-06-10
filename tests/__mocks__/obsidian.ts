@@ -142,15 +142,25 @@ export class Setting {
 		return this;
 	}
 	addDropdown(cb: any) {
-		cb({
-			addOption() {},
-			setValue() {
-				return this;
+		const select = document.createElement('select');
+		const api = {
+			addOption(value: string, label: string) {
+				const option = document.createElement('option');
+				option.value = value;
+				option.textContent = label;
+				select.appendChild(option);
 			},
-			onChange() {
-				return this;
+			setValue(value: string) {
+				select.value = value;
+				return api;
 			},
-		});
+			onChange(fn: (value: string) => void) {
+				select.addEventListener('change', e => fn((e.target as HTMLSelectElement).value));
+				return api;
+			},
+		};
+		cb(api);
+		this.containerEl.appendChild(select);
 		return this;
 	}
 	addToggle(cb: any) {
