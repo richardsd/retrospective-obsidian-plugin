@@ -164,4 +164,20 @@ export class Setting {
 		});
 		return this;
 	}
+
+	addButton(cb: any) {
+		const button = document.createElement('button');
+		cb({
+			setButtonText(text: string) {
+				button.textContent = text;
+				return this;
+			},
+			onClick(fn: () => void) {
+				button.addEventListener('click', fn);
+				return this;
+			},
+		});
+		this.containerEl.appendChild(button);
+		return this;
+	}
 }
