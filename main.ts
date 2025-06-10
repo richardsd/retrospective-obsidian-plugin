@@ -627,5 +627,7 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
-	}
+        }
 }
+
+export { AnalysisOptionsModal, RetrospectiveSettingTab };
