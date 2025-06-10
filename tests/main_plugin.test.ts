@@ -1,0 +1,69 @@
+import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
+import { App, TFolder, TFile } from 'obsidian';
+
+jest.mock('obsidian');
+jest.mock('p-limit', () => () => (fn: any) => fn);
+jest.mock('prompts/retrospective-summary.prompt', () => ({ RETROSPECTIVE_ANALYSIS_PROMPT: '' }));
+
+describe('RetrospectivePlugin core features', () => {
+	let app: App;
+	let plugin: RetrospectivePlugin;
+
+	beforeEach(() => {
+		app = new App();
+		plugin = new RetrospectivePlugin(app);
+		// basic settings
+		plugin.settings = {
+			baseApiUrl: 'http://localhost',
+			apiKey: '',
+			selectedModel: '',
+			retrospectiveFilename: 'summary.md',
+			alwaysUseDefaultFilename: false,
+		} as any;
+	});
+
+	it('fetches available models and selects default', async () => {
+		const models = { data: [{ id: 'gpt-4' }, { id: 'gemma' }] };
+		global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => models });
+		plugin.saveSettings = jest.fn();
+		await (plugin as any).fetchAvailableModels();
+		expect(plugin.availableModels).toEqual(['gpt-4', 'gemma']);
+		expect(plugin.settings.selectedModel).toBe('gpt-4');
+		expect(plugin.saveSettings).toHaveBeenCalled();
+	});
+
+	it('collects notes in folder excluding summary file', () => {
+		const folder = new TFolder('path');
+		const note1 = new TFile('path/1.md');
+		const note2 = new TFile('path/2.md');
+		const summary = new TFile('path/summary.md');
+		folder.children.push(note1, note2, summary);
+		(app.vault.files['path'] as any) = folder;
+		const result = (plugin as any).getNotesInFolder('path', 'summary.md');
+		expect(result).toEqual([note1, note2]);
+	});
+
+	it('appends content to file', async () => {
+		const file = new TFile('path/file.md', 'a');
+		app.vault.files['path/file.md'] = file;
+		await (plugin as any).appendToFile('path/file.md', 'b');
+		expect(file.content).toBe('a\nb');
+	});
+
+	it('toggles button disabled state', () => {
+		const btn = document.createElement('button');
+		(plugin as any).toggleButtonState(btn, true);
+		expect(btn.getAttribute('aria-disabled')).toBe('true');
+		expect(btn.classList.contains('in-progress')).toBe(true);
+		(plugin as any).toggleButtonState(btn, false);
+		expect(btn.getAttribute('aria-disabled')).toBe('false');
+		expect(btn.classList.contains('in-progress')).toBe(false);
+	});
+
+	it('renders RetrospectiveSettingTab', () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		tab.containerEl = container;
+		expect(() => tab.display()).not.toThrow();
+	});
+});
