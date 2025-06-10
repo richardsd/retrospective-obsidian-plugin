@@ -2,7 +2,7 @@ import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
 
 jest.mock('obsidian');
-jest.mock('p-limit', () => () => (fn: any) => fn);
+jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
 jest.mock('prompts/retrospective-summary.prompt', () => ({ RETROSPECTIVE_ANALYSIS_PROMPT: '' }));
 
 describe('RetrospectivePlugin core features', () => {
@@ -19,14 +19,14 @@ describe('RetrospectivePlugin core features', () => {
 			selectedModel: '',
 			retrospectiveFilename: 'summary.md',
 			alwaysUseDefaultFilename: false,
-		} as any;
+		};
 	});
 
 	it('fetches available models and selects default', async () => {
 		const models = { data: [{ id: 'gpt-4' }, { id: 'gemma' }] };
 		global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => models });
 		plugin.saveSettings = jest.fn();
-		await (plugin as any).fetchAvailableModels();
+		await (plugin as unknown as { fetchAvailableModels(): Promise<void> }).fetchAvailableModels();
 		expect(plugin.availableModels).toEqual(['gpt-4', 'gemma']);
 		expect(plugin.settings.selectedModel).toBe('gpt-4');
 		expect(plugin.saveSettings).toHaveBeenCalled();
@@ -38,24 +38,40 @@ describe('RetrospectivePlugin core features', () => {
 		const note2 = new TFile('path/2.md');
 		const summary = new TFile('path/summary.md');
 		folder.children.push(note1, note2, summary);
-		(app.vault.files['path'] as any) = folder;
-		const result = (plugin as any).getNotesInFolder('path', 'summary.md');
+		app.vault.files['path'] = folder;
+		const result = (
+			plugin as unknown as {
+				getNotesInFolder(path: string, summaryFilename: string): TFile[];
+			}
+		).getNotesInFolder('path', 'summary.md');
 		expect(result).toEqual([note1, note2]);
 	});
 
 	it('appends content to file', async () => {
 		const file = new TFile('path/file.md', 'a');
 		app.vault.files['path/file.md'] = file;
-		await (plugin as any).appendToFile('path/file.md', 'b');
+		await (
+			plugin as unknown as {
+				appendToFile(path: string, content: string): Promise<void>;
+			}
+		).appendToFile('path/file.md', 'b');
 		expect(file.content).toBe('a\nb');
 	});
 
 	it('toggles button disabled state', () => {
 		const btn = document.createElement('button');
-		(plugin as any).toggleButtonState(btn, true);
+		(
+			plugin as unknown as {
+				toggleButtonState(btn: HTMLElement, disabled: boolean): void;
+			}
+		).toggleButtonState(btn, true);
 		expect(btn.getAttribute('aria-disabled')).toBe('true');
 		expect(btn.classList.contains('in-progress')).toBe(true);
-		(plugin as any).toggleButtonState(btn, false);
+		(
+			plugin as unknown as {
+				toggleButtonState(btn: HTMLElement, disabled: boolean): void;
+			}
+		).toggleButtonState(btn, false);
 		expect(btn.getAttribute('aria-disabled')).toBe('false');
 		expect(btn.classList.contains('in-progress')).toBe(false);
 	});
