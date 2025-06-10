@@ -82,4 +82,23 @@ describe('RetrospectivePlugin core features', () => {
 		tab.containerEl = container;
 		expect(() => tab.display()).not.toThrow();
 	});
+
+	it('does not modify summary file when generation fails', async () => {
+		const summaryFile = new TFile('path/summary.md', 'existing');
+		app.vault.files['path/summary.md'] = summaryFile;
+
+		(
+			plugin as unknown as {
+				fetchSummary: () => Promise<unknown>;
+			}
+		).fetchSummary = jest.fn().mockRejectedValue(new Error('fail'));
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('path/summary.md', [{ file: new TFile('note.md'), content: 'c' }]);
+
+		expect(summaryFile.content).toBe('existing');
+	});
 });
