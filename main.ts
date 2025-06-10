@@ -1,4 +1,5 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
+import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
 import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
 
@@ -8,27 +9,6 @@ interface RetrospectivePluginSettings {
 	selectedModel: string;
 	retrospectiveFilename: string;
 	alwaysUseDefaultFilename: boolean;
-}
-
-class ErrorModal extends Modal {
-	message: string;
-
-	constructor(app: App, message: string) {
-		super(app);
-		this.message = message;
-	}
-
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.empty();
-		contentEl.createEl('h2', { text: 'Summarization Error' });
-		contentEl.createEl('p', { text: this.message });
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
-	}
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -292,7 +272,26 @@ export default class RetrospectivePlugin extends Plugin {
 					(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
 					`*Error generating summary:* ${friendlyMessage}`
 				);
-				new ErrorModal(this.app, friendlyMessage).open();
+				new SummarizationFailedModal(
+					this.app,
+					friendlyMessage,
+					async () => {
+						await this.generateSummary(summarizeFilePath, contentByNote);
+					},
+					() => {
+						const setting = (
+							this.app as unknown as {
+								setting: {
+									open: () => void;
+									openTabById: (id: string) => void;
+								};
+							}
+						).setting;
+						setting.open();
+						setting.openTabById(this.manifest.id);
+					},
+					() => {}
+				).open();
 			}
 		} finally {
 			this.endRequest();
