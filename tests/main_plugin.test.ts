@@ -33,6 +33,17 @@ describe('RetrospectivePlugin core features', () => {
 		expect(plugin.saveSettings).toHaveBeenCalled();
 	});
 
+	it('clears selected model when no models returned', async () => {
+		const models = { data: [] };
+		plugin.settings.selectedModel = 'gpt-4';
+		global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => models });
+		plugin.saveSettings = jest.fn();
+		await (plugin as unknown as { fetchAvailableModels(): Promise<void> }).fetchAvailableModels();
+		expect(plugin.availableModels).toEqual([]);
+		expect(plugin.settings.selectedModel).toBe('');
+		expect(plugin.saveSettings).toHaveBeenCalled();
+	});
+
 	it('collects notes in folder excluding summary file', () => {
 		const folder = new TFolder('path');
 		const note1 = new TFile('path/1.md');
@@ -98,6 +109,31 @@ describe('RetrospectivePlugin core features', () => {
 
 		await userEvent.click(refreshButton);
 		expect(refreshSpy).toHaveBeenCalled();
+	});
+
+	it('clears dropdown when refresh returns no models', async () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		tab.containerEl = container;
+		plugin.availableModels = ['a'];
+		plugin.settings.selectedModel = 'a';
+		jest.spyOn(plugin, 'refreshAvailableModels').mockImplementation(async () => {
+			plugin.availableModels = [];
+			plugin.settings.selectedModel = '';
+		});
+
+		tab.display();
+		let options = container.querySelectorAll('option');
+		expect(options.length).toBe(1);
+
+		const refreshButton = Array.from(container.querySelectorAll('button')).find(
+			btn => btn.textContent === 'Refresh'
+		) as HTMLButtonElement;
+
+		await userEvent.click(refreshButton);
+
+		options = container.querySelectorAll('option');
+		expect(options.length).toBe(0);
 	});
 
 	it('does not modify summary file when generation fails', async () => {

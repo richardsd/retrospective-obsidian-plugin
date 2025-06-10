@@ -47,12 +47,19 @@ export default class RetrospectivePlugin extends Plugin {
 			}
 			const data = await response.json();
 			this.availableModels = data.data.map((model: { id: string }) => model.id);
-			if (this.availableModels.length > 0 && !this.settings.selectedModel) {
-				this.settings.selectedModel = this.availableModels[0];
+			if (this.availableModels.length > 0) {
+				if (!this.availableModels.includes(this.settings.selectedModel)) {
+					this.settings.selectedModel = this.availableModels[0];
+					await this.saveSettings();
+				}
+			} else {
+				this.settings.selectedModel = '';
 				await this.saveSettings();
 			}
 		} catch (error) {
 			console.error('Error fetching models:', error);
+			this.availableModels = [];
+			this.settings.selectedModel = '';
 			new Notice('Unable to load available models. Please check your API settings.');
 		}
 	}

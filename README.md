@@ -16,6 +16,8 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Provides a button in settings to refresh the list of available models.
 
+- Clears the model selection if no models are returned when refreshing.
+
 ## Installation
 
 ### Requirements
@@ -52,6 +54,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
 - **Refresh Available Models**: Fetch the latest models from the API after changing the URL or key.
+- If no models are returned, the dropdown will be cleared.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
 
