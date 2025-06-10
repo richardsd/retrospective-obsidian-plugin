@@ -1,5 +1,6 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
+import userEvent from '@testing-library/user-event';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
@@ -81,6 +82,22 @@ describe('RetrospectivePlugin core features', () => {
 		const tab = new RetrospectiveSettingTab(app, plugin);
 		tab.containerEl = container;
 		expect(() => tab.display()).not.toThrow();
+	});
+
+	it('refreshes models when refresh button clicked', async () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		tab.containerEl = container;
+		const refreshSpy = jest.spyOn(plugin, 'refreshAvailableModels').mockResolvedValue();
+
+		tab.display();
+
+		const refreshButton = Array.from(container.querySelectorAll('button')).find(
+			btn => btn.textContent === 'Refresh'
+		) as HTMLButtonElement;
+
+		await userEvent.click(refreshButton);
+		expect(refreshSpy).toHaveBeenCalled();
 	});
 
 	it('does not modify summary file when generation fails', async () => {

@@ -35,6 +35,10 @@ export default class RetrospectivePlugin extends Plugin {
 		this.registerFileExplorerContextMenu();
 	}
 
+	async refreshAvailableModels() {
+		await this.fetchAvailableModels();
+	}
+
 	private async fetchAvailableModels() {
 		try {
 			const response = await fetch(`${this.settings.baseApiUrl}/v1/models`);
@@ -595,6 +599,16 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName('Refresh Available Models')
+			.setDesc('Refetch models from the API using the current settings.')
+			.addButton(button =>
+				button.setButtonText('Refresh').onClick(async () => {
+					await this.plugin.refreshAvailableModels();
+					this.display();
+				})
+			);
 
 		new Setting(containerEl)
 			.setName('Default Retrospective File Name')
