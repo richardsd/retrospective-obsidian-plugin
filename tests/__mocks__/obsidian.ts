@@ -1,0 +1,167 @@
+export class Modal {
+	app: any;
+	contentEl: HTMLElement;
+	constructor(app: any) {
+		this.app = app;
+		this.contentEl = document.createElement('div');
+	}
+	open() {
+		this.onOpen();
+	}
+	close() {}
+}
+
+(HTMLElement.prototype as any).createEl = function (tag: string, options: any = {}) {
+	const el = document.createElement(tag);
+	if (options.text) el.textContent = options.text;
+	if (options.cls) el.className = options.cls;
+	if (options.type) (el as any).type = options.type;
+	if (options.value !== undefined) (el as any).value = options.value;
+	this.appendChild(el);
+	return el;
+};
+
+(HTMLElement.prototype as any).createDiv = function (options: any = {}) {
+	return (this as any).createEl('div', options);
+};
+
+(HTMLElement.prototype as any).empty = function () {
+	while (this.firstChild) {
+		this.removeChild(this.firstChild);
+	}
+};
+
+export class ButtonComponent {
+	el: HTMLButtonElement;
+	constructor(container: HTMLElement) {
+		this.el = document.createElement('button');
+		container.appendChild(this.el);
+	}
+	setButtonText(text: string) {
+		this.el.textContent = text;
+		return this;
+	}
+	onClick(callback: () => void) {
+		this.el.addEventListener('click', callback);
+		return this;
+	}
+}
+
+export class Notice {
+	constructor(public message: string) {}
+}
+
+export class TAbstractFile {
+	path: string;
+	name: string;
+	constructor(path: string) {
+		this.path = path;
+		this.name = path.split('/').pop() as string;
+	}
+}
+
+export class TFile extends TAbstractFile {
+	content: string;
+	constructor(path: string, content = '') {
+		super(path);
+		this.content = content;
+	}
+}
+
+export class TFolder extends TAbstractFile {
+	children: TAbstractFile[] = [];
+	constructor(path: string) {
+		super(path);
+	}
+}
+
+export class App {
+	vault: any;
+	workspace: any;
+	constructor() {
+		const files: Record<string, TAbstractFile> = {};
+		this.vault = {
+			files,
+			getAllLoadedFiles: () => Object.values(files),
+			getAbstractFileByPath: (path: string) => files[path],
+			read: (file: TFile) => file.content,
+			modify: (file: TFile, content: string) => {
+				file.content = content;
+			},
+			create: (path: string, content: string) => {
+				const file = new TFile(path, content);
+				files[path] = file;
+				const folderPath = path.split('/').slice(0, -1).join('/');
+				const folder = files[folderPath] as TFolder | undefined;
+				if (folder && folder.children) folder.children.push(file);
+				return file;
+			},
+		};
+		this.workspace = {
+			getLeaf: () => ({
+				openFile: async () => {},
+			}),
+			on: () => {},
+		};
+	}
+}
+
+export class Plugin {
+	app: App;
+	constructor(app: App) {
+		this.app = app;
+	}
+	registerEvent() {}
+	addRibbonIcon() {
+		return document.createElement('div');
+	}
+	addSettingTab() {}
+	addCommand() {}
+}
+export class PluginSettingTab {}
+export class Setting {
+	constructor(public containerEl: HTMLElement) {}
+	setName(name: string) {
+		return this;
+	}
+	setDesc(desc: string) {
+		return this;
+	}
+	addText(cb: (el: any) => void) {
+		cb({
+			setPlaceholder() {
+				return this;
+			},
+			setValue() {
+				return this;
+			},
+			onChange() {
+				return this;
+			},
+		});
+		return this;
+	}
+	addDropdown(cb: any) {
+		cb({
+			addOption() {},
+			setValue() {
+				return this;
+			},
+			onChange() {
+				return this;
+			},
+		});
+		return this;
+	}
+	addToggle(cb: any) {
+		cb({
+			setValue() {
+				return this;
+			},
+			onChange() {
+				return this;
+			},
+		});
+		return this;
+	}
+}
