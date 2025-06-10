@@ -268,10 +268,6 @@ export default class RetrospectivePlugin extends Plugin {
 			} else {
 				console.error('Summary generation error:', error);
 				const friendlyMessage = 'Summarization service not available. Try again later.';
-				await this.app.vault.modify(
-					(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
-					`*Error generating summary:* ${friendlyMessage}`
-				);
 				new SummarizationFailedModal(
 					this.app,
 					friendlyMessage,
@@ -626,7 +622,7 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
-        }
+	}
 }
 
 export { AnalysisOptionsModal, RetrospectiveSettingTab };
