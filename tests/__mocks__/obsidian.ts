@@ -97,6 +97,14 @@ export class App {
 				if (folder && folder.children) folder.children.push(file);
 				return file;
 			},
+			delete: (file: TFile) => {
+				delete files[file.path];
+				const folderPath = file.path.split('/').slice(0, -1).join('/');
+				const folder = files[folderPath] as TFolder | undefined;
+				if (folder && folder.children) {
+					folder.children = folder.children.filter(f => f !== file);
+				}
+			},
 		};
 		this.workspace = {
 			getLeaf: () => ({

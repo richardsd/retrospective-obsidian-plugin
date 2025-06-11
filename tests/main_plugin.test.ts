@@ -1,10 +1,29 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
 import userEvent from '@testing-library/user-event';
+const { TextEncoder, TextDecoder } = require('util');
+(global as any).TextEncoder = TextEncoder;
+(global as any).TextDecoder = TextDecoder;
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
 jest.mock('prompts/retrospective-summary.prompt', () => ({ RETROSPECTIVE_ANALYSIS_PROMPT: '' }));
+jest.mock('../summarization-failed-modal', () => {
+	const modalInstances: any[] = [];
+	return {
+		modalInstances,
+		SummarizationFailedModal: jest
+			.fn()
+			.mockImplementation(
+				(_app: any, _msg: string, onRetry: () => void, onEdit: () => void, onCancel: () => void) => {
+					const instance = { onRetry, onEditApiKey: onEdit, onCancel, open: jest.fn() };
+					modalInstances.push(instance);
+					return instance;
+				}
+			),
+	};
+});
+const { modalInstances } = jest.requireMock('../summarization-failed-modal');
 
 describe('RetrospectivePlugin core features', () => {
 	let app: App;
@@ -153,5 +172,107 @@ describe('RetrospectivePlugin core features', () => {
 		).generateSummary('path/summary.md', [{ file: new TFile('note.md'), content: 'c' }]);
 
 		expect(summaryFile.content).toBe('existing');
+	});
+
+	it('restores or removes summary file on cancel after failed generation', async () => {
+		// existing file scenario
+		const folder = new TFolder('path');
+		const existing = new TFile('path/existing.md', 'orig');
+		folder.children.push(existing);
+		app.vault.files['path'] = folder;
+		app.vault.files['path/existing.md'] = existing;
+
+		existing.content = '*Loading summary...*';
+		plugin.summaryFilePath = 'path/existing.md';
+		plugin.originalSummaryContent = 'orig';
+		plugin.summaryFileWasCreated = false;
+
+		(
+			plugin as unknown as {
+				fetchSummary: () => Promise<unknown>;
+			}
+		).fetchSummary = jest.fn().mockRejectedValue(new Error('fail'));
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('path/existing.md', [{ file: new TFile('n.md'), content: 'c' }]);
+
+		await modalInstances.pop().onCancel();
+		expect((app.vault.getAbstractFileByPath('path/existing.md') as TFile).content).toBe('orig');
+
+		// newly created file scenario
+		const newFolder = new TFolder('new');
+		app.vault.files['new'] = newFolder;
+		const created = new TFile('new/summary.md', '*Loading summary...*');
+		app.vault.files['new/summary.md'] = created;
+		newFolder.children.push(created);
+
+		plugin.summaryFilePath = 'new/summary.md';
+		plugin.originalSummaryContent = null;
+		plugin.summaryFileWasCreated = true;
+
+		(
+			plugin as unknown as {
+				fetchSummary: () => Promise<unknown>;
+			}
+		).fetchSummary = jest.fn().mockRejectedValue(new Error('fail'));
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }]);
+
+		await modalInstances.pop().onCancel();
+		expect(app.vault.getAbstractFileByPath('new/summary.md')).toBeUndefined();
+	});
+
+	it('keeps partial summary when canceling after stream error', async () => {
+		const folder = new TFolder('partial');
+		const existing = new TFile(
+			'partial/summary.md',
+			'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
+		);
+		folder.children.push(existing);
+		app.vault.files['partial'] = folder;
+		app.vault.files['partial/summary.md'] = existing;
+
+		plugin.summaryFilePath = 'partial/summary.md';
+		plugin.originalSummaryContent = 'orig';
+		plugin.summaryFileWasCreated = false;
+
+		const { TextEncoder } = require('util');
+		const encoded = new TextEncoder().encode('data: {"choices":[{"delta":{"content":"part"}}]}\n');
+		let calls = 0;
+		(
+			plugin as unknown as {
+				fetchSummary: () => Promise<any>;
+			}
+		).fetchSummary = jest.fn().mockResolvedValue({
+			body: {
+				getReader: () => ({
+					read: jest.fn().mockImplementation(async () => {
+						calls++;
+						if (calls === 1) {
+							return { done: false, value: encoded };
+						}
+						throw new Error('stream fail');
+					}),
+				}),
+			},
+			ok: true,
+		});
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('partial/summary.md', [{ file: new TFile('n.md'), content: 'c' }]);
+
+		await modalInstances.pop().onCancel();
+		expect(existing.content).toContain('part');
+		expect(existing.content).not.toBe('orig');
 	});
 });

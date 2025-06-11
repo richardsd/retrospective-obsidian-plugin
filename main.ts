@@ -25,6 +25,10 @@ export default class RetrospectivePlugin extends Plugin {
 	controller: AbortController | null = null;
 	button: HTMLElement | null = null;
 	availableModels: string[] = [];
+	partialSummaryWritten = false;
+	originalSummaryContent: string | null = null;
+	summaryFileWasCreated = false;
+	summaryFilePath: string | null = null;
 
 	async onload() {
 		await this.loadSettings();
@@ -100,6 +104,8 @@ export default class RetrospectivePlugin extends Plugin {
 			this.controller.abort();
 		}
 
+		this.partialSummaryWritten = false;
+
 		this.requestInProgress = true;
 		this.controller = new AbortController();
 
@@ -134,6 +140,9 @@ export default class RetrospectivePlugin extends Plugin {
 			// Prompt user for action if the file exists
 			new RetrospectiveFileExistsModal(this.app, async action => {
 				if (action === 'append') {
+					this.summaryFilePath = summarizeFilePath;
+					this.originalSummaryContent = await this.app.vault.read(existingFile as TFile);
+					this.summaryFileWasCreated = false;
 					await this.appendToFile(
 						summarizeFilePath,
 						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
@@ -143,6 +152,9 @@ export default class RetrospectivePlugin extends Plugin {
 					});
 					await this.generateSummary(summarizeFilePath, contentByNote);
 				} else if (action === 'overwrite') {
+					this.summaryFilePath = summarizeFilePath;
+					this.originalSummaryContent = await this.app.vault.read(existingFile as TFile);
+					this.summaryFileWasCreated = false;
 					await this.app.vault.modify(
 						existingFile as TFile,
 						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
@@ -157,6 +169,9 @@ export default class RetrospectivePlugin extends Plugin {
 			}).open();
 		} else {
 			// Create and open summary file in view mode if it does not exist
+			this.summaryFilePath = summarizeFilePath;
+			this.originalSummaryContent = null;
+			this.summaryFileWasCreated = true;
 			const summaryFile = await this.app.vault.create(
 				summarizeFilePath,
 				'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
@@ -234,6 +249,7 @@ export default class RetrospectivePlugin extends Plugin {
 	}
 
 	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string }[]) {
+		this.partialSummaryWritten = false;
 		try {
 			const response = await this.fetchSummary(contentByNote, true);
 			if (response.body) {
@@ -269,6 +285,7 @@ export default class RetrospectivePlugin extends Plugin {
 						(await this.app.vault.getAbstractFileByPath(summarizeFilePath)) as TFile,
 						`${partialContent}\n\n---\n*This summary was AI-assisted.*`
 					);
+					this.partialSummaryWritten = true;
 				}
 			} else {
 				new Notice(`Error: Could not read response stream.`);
@@ -297,7 +314,9 @@ export default class RetrospectivePlugin extends Plugin {
 						setting.open();
 						setting.openTabById(this.manifest.id);
 					},
-					() => {}
+					async () => {
+						await this.restoreSummaryFile();
+					}
 				).open();
 			}
 		} finally {
@@ -393,6 +412,26 @@ ${note.content}`
 			const existingContent = await this.app.vault.read(file);
 			await this.app.vault.modify(file, `${existingContent}\n${content}`);
 		}
+	}
+
+	private async restoreSummaryFile() {
+		if (!this.summaryFilePath) return;
+		const file = this.app.vault.getAbstractFileByPath(this.summaryFilePath);
+
+		if (!this.partialSummaryWritten) {
+			if (this.summaryFileWasCreated) {
+				if (file instanceof TFile) {
+					await this.app.vault.delete(file);
+				}
+			} else if (file instanceof TFile && this.originalSummaryContent !== null) {
+				await this.app.vault.modify(file, this.originalSummaryContent);
+			}
+		}
+
+		this.originalSummaryContent = null;
+		this.summaryFileWasCreated = false;
+		this.summaryFilePath = null;
+		this.partialSummaryWritten = false;
 	}
 
 	private toggleButtonState(button: HTMLElement, isDisabled: boolean) {
