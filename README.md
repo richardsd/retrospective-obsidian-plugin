@@ -137,6 +137,17 @@ npm run dev
 npm test
 ```
 
+### Running UI tests
+
+`npm test` runs the Jest test runner using the `jsdom` environment defined in `jest.config.js`. UI component tests live in the `tests` directory and utilize `@testing-library/dom` and `@testing-library/user-event` for DOM interactions.
+
+Example commands:
+
+```sh
+npm test        # run the suite once
+npm test:watch  # re-run tests on changes
+```
+
 ### Git Hooks
 
 This repository uses [Husky](https://typicode.github.io/husky/#/) to enforce code quality.
