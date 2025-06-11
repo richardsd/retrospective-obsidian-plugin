@@ -1,29 +1,42 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
 import userEvent from '@testing-library/user-event';
-const { TextEncoder, TextDecoder } = require('util');
-(global as any).TextEncoder = TextEncoder;
-(global as any).TextDecoder = TextDecoder;
+import { TextEncoder, TextDecoder } from 'util';
+
+(global as unknown as { TextEncoder: typeof TextEncoder }).TextEncoder = TextEncoder;
+(global as unknown as { TextDecoder: typeof TextDecoder }).TextDecoder = TextDecoder;
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
 jest.mock('prompts/retrospective-summary.prompt', () => ({ RETROSPECTIVE_ANALYSIS_PROMPT: '' }));
+interface MockModalInstance {
+	onRetry: () => void;
+	onEditApiKey: () => void;
+	onCancel: () => void;
+	open: jest.Mock;
+}
+
 jest.mock('../summarization-failed-modal', () => {
-	const modalInstances: any[] = [];
+	const modalInstances: MockModalInstance[] = [];
 	return {
 		modalInstances,
 		SummarizationFailedModal: jest
 			.fn()
 			.mockImplementation(
-				(_app: any, _msg: string, onRetry: () => void, onEdit: () => void, onCancel: () => void) => {
-					const instance = { onRetry, onEditApiKey: onEdit, onCancel, open: jest.fn() };
+				(_app: unknown, _msg: string, onRetry: () => void, onEdit: () => void, onCancel: () => void) => {
+					const instance: MockModalInstance = {
+						onRetry,
+						onEditApiKey: onEdit,
+						onCancel,
+						open: jest.fn(),
+					};
 					modalInstances.push(instance);
 					return instance;
 				}
 			),
 	};
 });
-const { modalInstances } = jest.requireMock('../summarization-failed-modal');
+const { modalInstances } = jest.requireMock('../summarization-failed-modal') as { modalInstances: MockModalInstance[] };
 
 describe('RetrospectivePlugin core features', () => {
 	let app: App;
@@ -243,12 +256,11 @@ describe('RetrospectivePlugin core features', () => {
 		plugin.originalSummaryContent = 'orig';
 		plugin.summaryFileWasCreated = false;
 
-		const { TextEncoder } = require('util');
 		const encoded = new TextEncoder().encode('data: {"choices":[{"delta":{"content":"part"}}]}\n');
 		let calls = 0;
 		(
 			plugin as unknown as {
-				fetchSummary: () => Promise<any>;
+				fetchSummary: () => Promise<unknown>;
 			}
 		).fetchSummary = jest.fn().mockResolvedValue({
 			body: {
