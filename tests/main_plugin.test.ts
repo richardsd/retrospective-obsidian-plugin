@@ -239,7 +239,7 @@ describe('RetrospectivePlugin core features', () => {
 		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }]);
 
 		await modalInstances.pop().onCancel();
-		expect(app.vault.getAbstractFileByPath('new/summary.md')).toBeUndefined();
+		expect((app.vault.getAbstractFileByPath('new/summary.md') as TFile).content).toBe('*Loading summary...*');
 	});
 
 	it('keeps partial summary when canceling after stream error', async () => {

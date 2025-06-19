@@ -419,11 +419,7 @@ ${note.content}`
 		const file = this.app.vault.getAbstractFileByPath(this.summaryFilePath);
 
 		if (!this.partialSummaryWritten) {
-			if (this.summaryFileWasCreated) {
-				if (file instanceof TFile) {
-					await this.app.vault.delete(file);
-				}
-			} else if (file instanceof TFile && this.originalSummaryContent !== null) {
+			if (!this.summaryFileWasCreated && file instanceof TFile && this.originalSummaryContent !== null) {
 				await this.app.vault.modify(file, this.originalSummaryContent);
 			}
 		}
