@@ -533,26 +533,32 @@ class PromptEditorModal extends Modal {
 	onOpen() {
 		const { contentEl, modalEl } = this;
 		modalEl.addClass('prompt-editor-modal');
+		modalEl.style.width = '900px';
+		modalEl.style.maxWidth = '90vw';
+		modalEl.style.maxHeight = '80vh';
 		contentEl.empty();
 
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
 
-               const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
-               this.textareaEl = editorContainer.createEl('textarea');
-               this.textareaEl.addClass('analysis-prompt-modal-textarea');
-               this.textareaEl.value = this.value;
+		const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
+		this.textareaEl = editorContainer.createEl('textarea');
+		this.textareaEl.addClass('analysis-prompt-modal-textarea');
+		this.textareaEl.value = this.value;
 
-                this.editor = new SimpleMDE({
-                        element: this.textareaEl,
-                        initialValue: this.value,
-                        spellChecker: false,
-                        status: false,
-                        autoDownloadFontAwesome: false,
-                        forceSync: true,
-                });
+		this.editor = new SimpleMDE({
+			element: this.textareaEl,
+			initialValue: this.value,
+			spellChecker: false,
+			status: false,
+			autoDownloadFontAwesome: false,
+			forceSync: true,
+			lineWrapping: true,
+		});
 
-               // ensure content is editable by explicitly setting the value
-               this.editor.value(this.value);
+		// ensure content is editable by explicitly setting the value
+		this.editor.value(this.value);
+		this.editor.codemirror.refresh?.();
+		this.editor.codemirror.focus?.();
 
 		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
 		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
