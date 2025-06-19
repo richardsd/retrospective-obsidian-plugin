@@ -1,7 +1,7 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
 import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
-import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
+import { ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -9,6 +9,7 @@ interface RetrospectivePluginSettings {
 	selectedModel: string;
 	retrospectiveFilename: string;
 	alwaysUseDefaultFilename: boolean;
+	analysisType: string;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -17,6 +18,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	selectedModel: '',
 	retrospectiveFilename: 'Retrospective Insights.md',
 	alwaysUseDefaultFilename: false,
+	analysisType: 'default',
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -25,6 +27,7 @@ export default class RetrospectivePlugin extends Plugin {
 	controller: AbortController | null = null;
 	button: HTMLElement | null = null;
 	availableModels: string[] = [];
+	availableAnalysisTypes: string[] = [];
 	partialSummaryWritten = false;
 	originalSummaryContent: string | null = null;
 	summaryFileWasCreated = false;
@@ -50,6 +53,11 @@ export default class RetrospectivePlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
+		this.availableAnalysisTypes = Object.keys(ANALYSIS_PROMPTS);
+		if (!this.availableAnalysisTypes.includes(this.settings.analysisType)) {
+			this.settings.analysisType = this.availableAnalysisTypes[0];
+			await this.saveSettings();
+		}
 		await this.fetchAvailableModels();
 		this.createRibbonButton();
 		this.addSettingTab(new RetrospectiveSettingTab(this.app, this));
@@ -105,9 +113,11 @@ export default class RetrospectivePlugin extends Plugin {
 				defaultFolder,
 				this.settings.retrospectiveFilename,
 				this.settings.alwaysUseDefaultFilename,
-				(folderPath, filename) => {
+				this.settings.analysisType,
+				this.availableAnalysisTypes,
+				(folderPath, filename, analysisType) => {
 					if (folderPath) {
-						this.startRequest(folderPath, filename);
+						this.startRequest(folderPath, filename, analysisType);
 					} else {
 						new Notice('No folder was selected. Request canceled.');
 					}
@@ -116,7 +126,7 @@ export default class RetrospectivePlugin extends Plugin {
 		});
 	}
 
-	private async startRequest(folderPath: string, summaryFilename: string) {
+	private async startRequest(folderPath: string, summaryFilename: string, analysisType: string) {
 		if (!this.button) return;
 
 		this.prepareRequest();
@@ -159,7 +169,7 @@ export default class RetrospectivePlugin extends Plugin {
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
 						state: { mode: 'preview' },
 					});
-					await this.generateSummary(summarizeFilePath, contentByNote);
+					await this.generateSummary(summarizeFilePath, contentByNote, analysisType);
 				} else if (action === 'overwrite') {
 					this.appendToExistingFile = false;
 					this.summaryFilePath = summarizeFilePath;
@@ -172,7 +182,7 @@ export default class RetrospectivePlugin extends Plugin {
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
 						state: { mode: 'preview' },
 					});
-					await this.generateSummary(summarizeFilePath, contentByNote);
+					await this.generateSummary(summarizeFilePath, contentByNote, analysisType);
 				} else {
 					this.endRequest();
 				}
@@ -188,7 +198,7 @@ export default class RetrospectivePlugin extends Plugin {
 				'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
 			);
 			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: 'preview' } });
-			await this.generateSummary(summarizeFilePath, contentByNote);
+			await this.generateSummary(summarizeFilePath, contentByNote, analysisType);
 		}
 	}
 
@@ -212,9 +222,11 @@ export default class RetrospectivePlugin extends Plugin {
 			defaultFolder,
 			this.settings.retrospectiveFilename,
 			this.settings.alwaysUseDefaultFilename,
-			(folderPath, filename) => {
+			this.settings.analysisType,
+			this.availableAnalysisTypes,
+			(folderPath, filename, analysisType) => {
 				if (folderPath) {
-					this.startRequest(folderPath, filename);
+					this.startRequest(folderPath, filename, analysisType);
 				} else {
 					new Notice('No folder was selected. Request canceled.');
 				}
@@ -235,9 +247,11 @@ export default class RetrospectivePlugin extends Plugin {
 									file.path,
 									this.settings.retrospectiveFilename,
 									this.settings.alwaysUseDefaultFilename,
-									(folderPath, filename) => {
+									this.settings.analysisType,
+									this.availableAnalysisTypes,
+									(folderPath, filename, analysisType) => {
 										if (folderPath) {
-											this.startRequest(folderPath, filename);
+											this.startRequest(folderPath, filename, analysisType);
 										} else {
 											new Notice('Request canceled.');
 										}
@@ -259,10 +273,14 @@ export default class RetrospectivePlugin extends Plugin {
 		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
 
-	private async generateSummary(summarizeFilePath: string, contentByNote: { file: TFile; content: string }[]) {
+	private async generateSummary(
+		summarizeFilePath: string,
+		contentByNote: { file: TFile; content: string }[],
+		analysisType: string
+	) {
 		this.partialSummaryWritten = false;
 		try {
-			const response = await this.fetchSummary(contentByNote, true);
+			const response = await this.fetchSummary(contentByNote, analysisType, true);
 			if (response.body) {
 				const reader = response.body.getReader();
 				const decoder = new TextDecoder('utf-8');
@@ -343,6 +361,7 @@ export default class RetrospectivePlugin extends Plugin {
 
 	private async fetchSummary(
 		contentByNote: { file: TFile; content: string }[],
+		analysisType: string,
 		stream: boolean = false
 	): Promise<Response> {
 		const response = await fetch(`${this.settings.baseApiUrl}/v1/chat/completions`, {
@@ -357,7 +376,7 @@ export default class RetrospectivePlugin extends Plugin {
 					{
 						role: 'user',
 						content: [
-							RETROSPECTIVE_ANALYSIS_PROMPT,
+							ANALYSIS_PROMPTS[analysisType] || ANALYSIS_PROMPTS.default,
 							contentByNote
 								.map(
 									note => `note_file_path: ${note.file.name}
@@ -522,23 +541,29 @@ class RetrospectiveFileExistsModal extends Modal {
 }
 
 class AnalysisOptionsModal extends Modal {
-	onSubmit: (folder: string | null, filename: string) => void;
+	onSubmit: (folder: string | null, filename: string, analysisType: string) => void;
 	defaultFolder?: string;
 	defaultFilename: string;
 	alwaysUseDefaultFilename: boolean;
+	analysisType: string;
+	analysisTypes: string[];
 
 	constructor(
 		app: App,
 		defaultFolder: string | undefined,
 		defaultFilename: string,
 		alwaysUseDefaultFilename: boolean,
-		onSubmit: (folder: string | null, filename: string) => void
+		analysisType: string,
+		analysisTypes: string[],
+		onSubmit: (folder: string | null, filename: string, analysisType: string) => void
 	) {
 		super(app);
 		this.onSubmit = onSubmit;
 		this.defaultFolder = defaultFolder;
 		this.defaultFilename = defaultFilename;
 		this.alwaysUseDefaultFilename = alwaysUseDefaultFilename;
+		this.analysisType = analysisType;
+		this.analysisTypes = analysisTypes;
 	}
 
 	display() {
@@ -574,18 +599,27 @@ class AnalysisOptionsModal extends Modal {
 			});
 		}
 
+		const typeRow = container.createDiv({ cls: 'option-row' });
+		typeRow.createEl('label', { text: 'Analysis Type' });
+		const typeSelect = typeRow.createEl('select');
+		this.analysisTypes.forEach(type => {
+			const option = typeSelect.createEl('option', { text: type });
+			option.value = type;
+		});
+		typeSelect.value = this.analysisType;
+
 		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
 		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
 			const filename = this.alwaysUseDefaultFilename
 				? this.defaultFilename
 				: input?.value.trim() || this.defaultFilename;
-			this.onSubmit(folderSelect.value, filename);
+			this.onSubmit(folderSelect.value, filename, typeSelect.value);
 			this.close();
 		});
 
 		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onSubmit(null, this.defaultFilename);
+			this.onSubmit(null, this.defaultFilename, typeSelect.value);
 			this.close();
 		});
 	}
@@ -669,6 +703,22 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					this.display();
 				})
 			);
+
+		new Setting(containerEl)
+			.setName('Analysis Type')
+			.setDesc('Select the type of analysis to perform.')
+			.addDropdown(dropdown => {
+				this.plugin.availableAnalysisTypes.forEach(type => {
+					dropdown.addOption(type, type);
+				});
+
+				dropdown
+					.setValue(this.plugin?.settings?.analysisType || DEFAULT_SETTINGS.analysisType)
+					.onChange(async value => {
+						this.plugin.settings.analysisType = value;
+						await this.plugin.saveSettings();
+					});
+			});
 
 		new Setting(containerEl)
 			.setName('Default Retrospective File Name')

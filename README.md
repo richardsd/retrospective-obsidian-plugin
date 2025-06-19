@@ -55,6 +55,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
 - **Refresh Available Models**: Fetch the latest models from the API after changing the URL or key.
 - If no models are returned, the dropdown will be cleared.
+- **Analysis Type**: Choose which analysis prompt to use when generating summaries.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
 
@@ -74,7 +75,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 ### File Selection
 
-- Upon clicking the icon, a modal prompts you to choose the analysis folder and summary file name. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder selection is shown.
+- Upon clicking the icon, a modal prompts you to choose the analysis folder, analysis type, and summary file name. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder and analysis type selections are shown.
 
 ![Note example](docs/screenshots/folder_selection.png)
 
