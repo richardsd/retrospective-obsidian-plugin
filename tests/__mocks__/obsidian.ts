@@ -199,4 +199,24 @@ export class Setting {
 		this.containerEl.appendChild(button);
 		return this;
 	}
+
+	addExtraButton(cb: any) {
+		const button = document.createElement('button');
+		cb({
+			setIcon(icon: string) {
+				button.setAttribute('data-icon', icon);
+				return this;
+			},
+			setTooltip(text: string) {
+				button.setAttribute('aria-label', text);
+				return this;
+			},
+			onClick(fn: () => void) {
+				button.addEventListener('click', fn);
+				return this;
+			},
+		});
+		this.containerEl.appendChild(button);
+		return this;
+	}
 }

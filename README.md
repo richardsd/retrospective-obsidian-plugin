@@ -14,7 +14,7 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Fetches available summarization models dynamically from the API.
 
-- Provides a button in settings to refresh the list of available models.
+- Provides a refresh icon next to the model dropdown to update the available models.
 
 - Clears the model selection if no models are returned when refreshing.
 
@@ -53,7 +53,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **API Key**: Set the API key required to authenticate with the summarization service.
 
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
-- **Refresh Available Models**: Fetch the latest models from the API after changing the URL or key.
+- **Refresh Models**: Use the icon next to the model list to fetch the latest models from the API.
 - If no models are returned, the dropdown will be cleared.
 - **Analysis Type**: Choose which analysis prompt to use when generating summaries.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
