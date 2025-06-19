@@ -27,8 +27,6 @@ const context = await esbuild.context({
 		'@codemirror/search',
 		'@codemirror/state',
 		'@codemirror/view',
-		'@codemirror/basic-setup',
-		'@codemirror/lang-markdown',
 		'@lezer/common',
 		'@lezer/highlight',
 		'@lezer/lr',
