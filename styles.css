@@ -73,11 +73,11 @@
 
 /* Layout for the prompt editor modal */
 .prompt-editor-modal .modal-content {
-	width: 900px;
-	max-width: 95vw;
-	max-height: 80vh;
-	display: flex;
-	flex-direction: column;
+       width: 1000px;
+       max-width: 95vw;
+       max-height: 80vh;
+       display: flex;
+       flex-direction: column;
 }
 
 .prompt-editor-modal .simplemde-container {
