@@ -287,4 +287,37 @@ describe('RetrospectivePlugin core features', () => {
 		expect(existing.content).toContain('part');
 		expect(existing.content).not.toBe('orig');
 	});
+
+	it('shows in-progress state when retrying after failure', async () => {
+		plugin.button = document.createElement('button');
+
+		(plugin as unknown as { fetchSummary: () => Promise<unknown> }).fetchSummary = jest
+			.fn()
+			.mockRejectedValueOnce(new Error('fail'));
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('retry/summary.md', [{ file: new TFile('n.md'), content: 'c' }]);
+
+		const modal = modalInstances.pop();
+
+		let resolveFetch: (value: Response) => void = () => {};
+		(plugin as unknown as { fetchSummary: () => Promise<Response> }).fetchSummary = jest.fn(
+			() =>
+				new Promise<Response>(resolve => {
+					resolveFetch = resolve;
+				})
+		);
+
+		modal.onRetry();
+
+		expect(plugin.button.classList.contains('in-progress')).toBe(true);
+		expect(plugin.button.getAttribute('aria-disabled')).toBe('true');
+		expect(plugin.requestInProgress).toBe(true);
+
+		resolveFetch({ ok: true } as Response);
+		plugin.controller?.abort();
+	});
 });

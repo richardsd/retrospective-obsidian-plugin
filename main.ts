@@ -30,6 +30,22 @@ export default class RetrospectivePlugin extends Plugin {
 	summaryFileWasCreated = false;
 	summaryFilePath: string | null = null;
 
+	private prepareRequest() {
+		if (this.controller) {
+			this.controller.abort();
+		}
+
+		this.partialSummaryWritten = false;
+		this.requestInProgress = true;
+		this.controller = new AbortController();
+
+		if (this.button) {
+			this.toggleButtonState(this.button, true);
+			this.button.setAttribute('aria-label', 'Click to cancel the current request');
+			this.button.classList.add('in-progress');
+		}
+	}
+
 	async onload() {
 		await this.loadSettings();
 		await this.fetchAvailableModels();
@@ -100,18 +116,8 @@ export default class RetrospectivePlugin extends Plugin {
 
 	private async startRequest(folderPath: string, summaryFilename: string) {
 		if (!this.button) return;
-		if (this.controller) {
-			this.controller.abort();
-		}
 
-		this.partialSummaryWritten = false;
-
-		this.requestInProgress = true;
-		this.controller = new AbortController();
-
-		this.toggleButtonState(this.button, true);
-		this.button.setAttribute('aria-label', 'Click to cancel the current request');
-		this.button.classList.add('in-progress');
+		this.prepareRequest();
 
 		const notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
 
@@ -300,6 +306,7 @@ export default class RetrospectivePlugin extends Plugin {
 					this.app,
 					friendlyMessage,
 					async () => {
+						this.prepareRequest();
 						await this.generateSummary(summarizeFilePath, contentByNote);
 					},
 					() => {
