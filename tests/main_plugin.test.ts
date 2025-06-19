@@ -102,6 +102,37 @@ describe('RetrospectivePlugin core features', () => {
 		expect(file.content).toBe('a\nb');
 	});
 
+	it('appends streamed summary to existing content', async () => {
+		const existing = new TFile('path/summary.md', 'orig');
+		app.vault.files['path/summary.md'] = existing;
+
+		plugin.summaryFilePath = 'path/summary.md';
+		plugin.originalSummaryContent = 'orig';
+		plugin.summaryFileWasCreated = false;
+		plugin.appendToExistingFile = true;
+
+		const encoded = new TextEncoder().encode('data: {"choices":[{"delta":{"content":"new"}}]}\n');
+		(plugin as unknown as { fetchSummary: () => Promise<unknown> }).fetchSummary = jest.fn().mockResolvedValue({
+			body: {
+				getReader: () => ({
+					read: jest
+						.fn()
+						.mockResolvedValueOnce({ done: false, value: encoded })
+						.mockResolvedValueOnce({ done: true, value: undefined }),
+				}),
+			},
+			ok: true,
+		});
+
+		await (
+			plugin as unknown as {
+				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
+			}
+		).generateSummary('path/summary.md', [{ file: new TFile('n.md'), content: 'c' }]);
+
+		expect(existing.content).toBe('orig\nnew\n\n---\n*This summary was AI-assisted.*');
+	});
+
 	it('toggles button disabled state', () => {
 		const btn = document.createElement('button');
 		(
