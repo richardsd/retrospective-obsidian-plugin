@@ -8,7 +8,7 @@ import { TextEncoder, TextDecoder } from 'util';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
-jest.mock('prompts/retrospective-summary.prompt', () => ({ RETROSPECTIVE_ANALYSIS_PROMPT: '' }));
+jest.mock('prompts/analysis-prompts', () => ({ ANALYSIS_PROMPTS: { default: '' } }));
 interface MockModalInstance {
 	onRetry: () => void;
 	onEditApiKey: () => void;
@@ -52,6 +52,7 @@ describe('RetrospectivePlugin core features', () => {
 			selectedModel: '',
 			retrospectiveFilename: 'summary.md',
 			alwaysUseDefaultFilename: false,
+			analysisType: 'default',
 		};
 	});
 
@@ -182,7 +183,7 @@ describe('RetrospectivePlugin core features', () => {
 			plugin as unknown as {
 				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
 			}
-		).generateSummary('path/summary.md', [{ file: new TFile('note.md'), content: 'c' }]);
+		).generateSummary('path/summary.md', [{ file: new TFile('note.md'), content: 'c' }], 'default');
 
 		expect(summaryFile.content).toBe('existing');
 	});
@@ -210,7 +211,7 @@ describe('RetrospectivePlugin core features', () => {
 			plugin as unknown as {
 				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
 			}
-		).generateSummary('path/existing.md', [{ file: new TFile('n.md'), content: 'c' }]);
+		).generateSummary('path/existing.md', [{ file: new TFile('n.md'), content: 'c' }], 'default');
 
 		await modalInstances.pop().onCancel();
 		expect((app.vault.getAbstractFileByPath('path/existing.md') as TFile).content).toBe('orig');
@@ -236,7 +237,7 @@ describe('RetrospectivePlugin core features', () => {
 			plugin as unknown as {
 				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
 			}
-		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }]);
+		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }], 'default');
 
 		await modalInstances.pop().onCancel();
 		expect((app.vault.getAbstractFileByPath('new/summary.md') as TFile).content).toBe('*Loading summary...*');
@@ -281,7 +282,7 @@ describe('RetrospectivePlugin core features', () => {
 			plugin as unknown as {
 				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
 			}
-		).generateSummary('partial/summary.md', [{ file: new TFile('n.md'), content: 'c' }]);
+		).generateSummary('partial/summary.md', [{ file: new TFile('n.md'), content: 'c' }], 'default');
 
 		await modalInstances.pop().onCancel();
 		expect(existing.content).toContain('part');
@@ -299,7 +300,7 @@ describe('RetrospectivePlugin core features', () => {
 			plugin as unknown as {
 				generateSummary(path: string, content: { file: TFile; content: string }[]): Promise<void>;
 			}
-		).generateSummary('retry/summary.md', [{ file: new TFile('n.md'), content: 'c' }]);
+		).generateSummary('retry/summary.md', [{ file: new TFile('n.md'), content: 'c' }], 'default');
 
 		const modal = modalInstances.pop();
 
