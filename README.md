@@ -51,6 +51,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
 - **Retrospective Filename**: Default name of the file where summaries will be stored.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
+- **Analysis Prompt**: Customize the markdown-friendly prompt used to generate summaries. Click the edit icon to open a full-width Markdown editor with formatting controls, or reset the prompt using the reset button.
 
 ![Note example](docs/screenshots/plugin_settings.png)
 
