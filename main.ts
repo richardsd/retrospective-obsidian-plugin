@@ -678,31 +678,32 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					})
 			);
 
-		new Setting(containerEl)
+		const modelSetting = new Setting(containerEl)
 			.setName('Summarization Model')
-			.setDesc('The model used for text summarization.')
-			.addDropdown(dropdown => {
-				this.plugin.availableModels.forEach(model => {
-					dropdown.addOption(model, model);
-				});
+			.setDesc('The model used for text summarization.');
 
-				dropdown
-					.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
-					.onChange(async value => {
-						this.plugin.settings.selectedModel = value;
-						await this.plugin.saveSettings();
-					});
+		modelSetting.addDropdown(dropdown => {
+			this.plugin.availableModels.forEach(model => {
+				dropdown.addOption(model, model);
 			});
 
-		new Setting(containerEl)
-			.setName('Refresh Available Models')
-			.setDesc('Refetch models from the API using the current settings.')
-			.addButton(button =>
-				button.setButtonText('Refresh').onClick(async () => {
+			dropdown
+				.setValue(this.plugin?.settings?.selectedModel || DEFAULT_SETTINGS.selectedModel)
+				.onChange(async value => {
+					this.plugin.settings.selectedModel = value;
+					await this.plugin.saveSettings();
+				});
+		});
+
+		modelSetting.addExtraButton(button =>
+			button
+				.setIcon('refresh-ccw')
+				.setTooltip('Refresh models')
+				.onClick(async () => {
 					await this.plugin.refreshAvailableModels();
 					this.display();
 				})
-			);
+		);
 
 		new Setting(containerEl)
 			.setName('Analysis Type')

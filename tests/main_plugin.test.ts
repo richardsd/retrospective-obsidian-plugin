@@ -168,7 +168,7 @@ describe('RetrospectivePlugin core features', () => {
 		tab.display();
 
 		const refreshButton = Array.from(container.querySelectorAll('button')).find(
-			btn => btn.textContent === 'Refresh'
+			btn => btn.getAttribute('aria-label') === 'Refresh models'
 		) as HTMLButtonElement;
 
 		await userEvent.click(refreshButton);
@@ -191,7 +191,7 @@ describe('RetrospectivePlugin core features', () => {
 		expect(options.length).toBe(1);
 
 		const refreshButton = Array.from(container.querySelectorAll('button')).find(
-			btn => btn.textContent === 'Refresh'
+			btn => btn.getAttribute('aria-label') === 'Refresh models'
 		) as HTMLButtonElement;
 
 		await userEvent.click(refreshButton);
