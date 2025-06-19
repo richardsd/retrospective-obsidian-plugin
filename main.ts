@@ -11,7 +11,7 @@ import {
 	TextAreaComponent,
 } from 'obsidian';
 import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
+import { EditorView, lineWrapping } from '@codemirror/view';
 import { basicSetup } from '@codemirror/basic-setup';
 import { markdown } from '@codemirror/lang-markdown';
 
@@ -543,19 +543,21 @@ class PromptEditorModal extends Modal {
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
 
 		const editorContainer = contentEl.createDiv({ cls: 'codemirror-container' });
-		const state = EditorState.create({
-			doc: this.value,
-			extensions: [
-				basicSetup,
-				markdown(),
-				EditorView.updateListener.of(update => {
-					if (update.docChanged) {
-						this.value = update.state.doc.toString();
-					}
-				}),
-			],
-		});
-		this.view = new EditorView({ state, parent: editorContainer });
+               const state = EditorState.create({
+                       doc: this.value,
+                       extensions: [
+                               basicSetup,
+                               markdown(),
+                               lineWrapping,
+                               EditorView.updateListener.of(update => {
+                                       if (update.docChanged) {
+                                               this.value = update.state.doc.toString();
+                                       }
+                               }),
+                       ],
+               });
+               this.view = new EditorView({ state, parent: editorContainer });
+               this.view.focus();
 
 		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
 		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
