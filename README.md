@@ -51,7 +51,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
 - **Retrospective Filename**: Default name of the file where summaries will be stored.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
-- **Analysis Prompt**: Customize the markdown-friendly prompt used to generate summaries. Click the edit icon to open a large CodeMirror editor with basic Markdown features, or reset the prompt using the reset button.
+- **Analysis Prompt**: Customize the markdown-friendly prompt used to generate summaries. Click the edit icon to open a large CodeMirror editor with basic Markdown features. The editor has a sticky title and action bar, and you can reset the prompt using the reset button.
 
 ![Note example](docs/screenshots/plugin_settings.png)
 

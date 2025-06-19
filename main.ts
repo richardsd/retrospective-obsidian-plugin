@@ -535,8 +535,9 @@ class PromptEditorModal extends Modal {
 		const { contentEl, modalEl } = this;
 		modalEl.addClass('prompt-editor-modal');
 		modalEl.style.width = '1000px';
-		modalEl.style.maxWidth = '95vw';
-		modalEl.style.maxHeight = '80vh';
+            modalEl.style.maxWidth = '95vw';
+            modalEl.style.maxHeight = '80vh';
+            modalEl.style.height = '80vh';
 		contentEl.empty();
 
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
