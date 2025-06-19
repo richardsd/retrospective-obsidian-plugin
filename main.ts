@@ -530,12 +530,12 @@ class PromptEditorModal extends Modal {
 		this.onSave = onSave;
 	}
 
-        onOpen() {
-                const { contentEl, modalEl } = this;
-                modalEl.addClass('prompt-editor-modal');
-                modalEl.style.width = '1000px';
-                modalEl.style.maxWidth = '95vw';
-                modalEl.style.maxHeight = '80vh';
+	onOpen() {
+		const { contentEl, modalEl } = this;
+		modalEl.addClass('prompt-editor-modal');
+		modalEl.style.width = '1000px';
+		modalEl.style.maxWidth = '95vw';
+		modalEl.style.maxHeight = '80vh';
 		contentEl.empty();
 
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
@@ -550,17 +550,17 @@ class PromptEditorModal extends Modal {
 			initialValue: this.value,
 			spellChecker: false,
 			status: false,
-			autoDownloadFontAwesome: false,
+			autoDownloadFontAwesome: true,
 			forceSync: true,
 			lineWrapping: true,
 		});
 
 		// ensure content is editable by explicitly setting the value
-                this.editor.value(this.value);
-                setTimeout(() => {
-                        this.editor?.codemirror.refresh?.();
-                        this.editor?.codemirror.focus?.();
-                }, 0);
+		this.editor.value(this.value);
+		setTimeout(() => {
+			this.editor?.codemirror.refresh?.();
+			this.editor?.codemirror.focus?.();
+		}, 0);
 
 		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
 		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
