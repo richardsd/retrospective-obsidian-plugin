@@ -10,9 +10,11 @@ import {
 	TFolder,
 	TextAreaComponent,
 } from 'obsidian';
-import SimpleMDE from 'simplemde';
+import { EditorState } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
+import { basicSetup } from '@codemirror/basic-setup';
+import { markdown } from '@codemirror/lang-markdown';
 
-import 'simplemde/dist/simplemde.min.css';
 import pLimit from 'p-limit';
 import { RETROSPECTIVE_ANALYSIS_PROMPT } from 'prompts/retrospective-summary.prompt';
 
@@ -521,8 +523,7 @@ class AnalysisOptionsModal extends Modal {
 class PromptEditorModal extends Modal {
 	value: string;
 	onSave: (value: string) => void;
-	editor: SimpleMDE | null = null;
-	textareaEl: HTMLTextAreaElement | null = null;
+	view: EditorView | null = null;
 
 	constructor(app: App, initial: string, onSave: (value: string) => void) {
 		super(app);
@@ -540,34 +541,31 @@ class PromptEditorModal extends Modal {
 
 		contentEl.createEl('h2', { text: 'Edit Analysis Prompt' });
 
-		const editorContainer = contentEl.createDiv({ cls: 'simplemde-container' });
-		this.textareaEl = editorContainer.createEl('textarea');
-		this.textareaEl.addClass('analysis-prompt-modal-textarea');
-		this.textareaEl.value = this.value;
-
-		this.editor = new SimpleMDE({
-			element: this.textareaEl,
-			initialValue: this.value,
-			spellChecker: false,
-			status: false,
-			autoDownloadFontAwesome: true,
-			forceSync: true,
-			lineWrapping: true,
+		const editorContainer = contentEl.createDiv({ cls: 'codemirror-container' });
+		const state = EditorState.create({
+			doc: this.value,
+			extensions: [
+				basicSetup,
+				markdown(),
+				EditorView.updateListener.of(update => {
+					if (update.docChanged) {
+						this.value = update.state.doc.toString();
+					}
+				}),
+			],
 		});
-
-		// ensure content is editable by explicitly setting the value
-		this.editor.value(this.value);
-		setTimeout(() => {
-			this.editor?.codemirror.refresh?.();
-			this.editor?.codemirror.focus?.();
-		}, 0);
+		this.view = new EditorView({ state, parent: editorContainer });
 
 		const buttons = contentEl.createDiv({ cls: 'button-container prompt-editor-buttons' });
 		new ButtonComponent(buttons).setButtonText('Reset').onClick(() => {
-			this.editor?.value(DEFAULT_SETTINGS.analysisPrompt);
+			if (this.view) {
+				this.view.dispatch({
+					changes: { from: 0, to: this.view.state.doc.length, insert: DEFAULT_SETTINGS.analysisPrompt },
+				});
+			}
 		});
 		new ButtonComponent(buttons).setButtonText('Save').onClick(() => {
-			this.value = this.editor?.value() || '';
+			this.value = this.view?.state.doc.toString() || '';
 			this.onSave(this.value);
 			this.close();
 		});
@@ -575,12 +573,9 @@ class PromptEditorModal extends Modal {
 	}
 
 	onClose() {
-		if (this.editor) {
-			this.editor.toTextArea();
-			this.editor = null;
-		}
-		const { contentEl } = this;
-		contentEl.empty();
+		this.view?.destroy();
+		this.view = null;
+		this.contentEl.empty();
 	}
 }
 
