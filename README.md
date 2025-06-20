@@ -18,6 +18,8 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 - Clears the model selection if no models are returned when refreshing.
 
+- Prompts can be edited from the settings panel and reset to defaults.
+
 ## Installation
 
 ### Requirements
@@ -58,6 +60,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Analysis Type**: Choose which analysis prompt to use when generating summaries. Available types include **`detailed`** for a detailed breakdown and **`concise`** for a shorter summary.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
+- **Edit Analysis Prompts**: Open a dialog to modify the text of each analysis prompt or reset it to its original form.
 
 ![Note example](docs/screenshots/plugin_settings.png)
 

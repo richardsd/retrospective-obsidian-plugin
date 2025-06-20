@@ -8,7 +8,10 @@ import { TextEncoder, TextDecoder } from 'util';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
-jest.mock('prompts/analysis-prompts', () => ({ ANALYSIS_PROMPTS: { detailed: '' } }));
+jest.mock('prompts/analysis-prompts', () => ({
+	DEFAULT_ANALYSIS_PROMPTS: { detailed: '' },
+	ANALYSIS_PROMPTS: { detailed: '' },
+}));
 interface MockModalInstance {
 	onRetry: () => void;
 	onEditApiKey: () => void;
@@ -53,6 +56,7 @@ describe('RetrospectivePlugin core features', () => {
 			retrospectiveFilename: 'summary.md',
 			alwaysUseDefaultFilename: false,
 			analysisType: 'detailed',
+			customPrompts: {},
 		};
 	});
 

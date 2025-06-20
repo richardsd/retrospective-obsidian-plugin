@@ -1,7 +1,8 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
 import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
-import { ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
+import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
+import { PromptEditorModal } from './prompt-editor-modal';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -10,6 +11,7 @@ interface RetrospectivePluginSettings {
 	retrospectiveFilename: string;
 	alwaysUseDefaultFilename: boolean;
 	analysisType: string;
+	customPrompts: Record<string, string>;
 }
 
 const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
@@ -19,6 +21,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	retrospectiveFilename: 'Retrospective Insights.md',
 	alwaysUseDefaultFilename: false,
 	analysisType: 'detailed',
+	customPrompts: {},
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -28,6 +31,7 @@ export default class RetrospectivePlugin extends Plugin {
 	button: HTMLElement | null = null;
 	availableModels: string[] = [];
 	availableAnalysisTypes: string[] = [];
+	prompts: Record<string, string> = {};
 	partialSummaryWritten = false;
 	originalSummaryContent: string | null = null;
 	summaryFileWasCreated = false;
@@ -53,7 +57,8 @@ export default class RetrospectivePlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
-		this.availableAnalysisTypes = Object.keys(ANALYSIS_PROMPTS);
+		this.prompts = { ...DEFAULT_ANALYSIS_PROMPTS, ...this.settings.customPrompts };
+		this.availableAnalysisTypes = Object.keys(this.prompts);
 		if (!this.availableAnalysisTypes.includes(this.settings.analysisType)) {
 			this.settings.analysisType = this.availableAnalysisTypes[0];
 			await this.saveSettings();
@@ -374,7 +379,7 @@ export default class RetrospectivePlugin extends Plugin {
 					{
 						role: 'user',
 						content: [
-							ANALYSIS_PROMPTS[analysisType] || ANALYSIS_PROMPTS.detailed,
+							this.prompts[analysisType] || this.prompts.detailed,
 							contentByNote
 								.map(
 									note => `note_file_path: ${note.file.name}
@@ -745,7 +750,33 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					})
 			);
+
+		containerEl.createEl('h3', { text: 'Analysis Prompts' });
+		this.plugin.availableAnalysisTypes.forEach(type => {
+			new Setting(containerEl)
+				.setName(`${type} prompt`)
+				.setDesc('Edit or reset the analysis prompt.')
+				.addButton(button =>
+					button.setButtonText('Edit').onClick(() => {
+						new PromptEditorModal(
+							this.app,
+							type,
+							this.plugin.prompts[type],
+							DEFAULT_ANALYSIS_PROMPTS[type],
+							async value => {
+								this.plugin.prompts[type] = value;
+								if (value === DEFAULT_ANALYSIS_PROMPTS[type]) {
+									delete this.plugin.settings.customPrompts[type];
+								} else {
+									this.plugin.settings.customPrompts[type] = value;
+								}
+								await this.plugin.saveSettings();
+							}
+						).open();
+					})
+				);
+		});
 	}
 }
 
-export { AnalysisOptionsModal, RetrospectiveSettingTab };
+export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal };
