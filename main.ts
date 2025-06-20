@@ -118,8 +118,6 @@ export default class RetrospectivePlugin extends Plugin {
 				(folderPath, filename, analysisType) => {
 					if (folderPath) {
 						this.startRequest(folderPath, filename, analysisType);
-					} else {
-						new Notice('No folder was selected. Request canceled.');
 					}
 				}
 			).open();
