@@ -1,4 +1,4 @@
-export const RETROSPECTIVE_ANALYSIS_PROMPT = `
+export const DETAILED_RETROSPECTIVE_PROMPT = `
 	Please analyze the following work logs and generate a summary of **key achievements** and **reflective comments**.
 
 	Write the summary in **markdown format**, using a reflective and personal tone, as if I am writing it myself for a Scrum retrospective.
