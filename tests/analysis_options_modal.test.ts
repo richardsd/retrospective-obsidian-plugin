@@ -4,33 +4,33 @@ import userEvent from '@testing-library/user-event';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
-jest.mock('prompts/analysis-prompts', () => ({ ANALYSIS_PROMPTS: { default: '' } }));
+jest.mock('prompts/analysis-prompts', () => ({ ANALYSIS_PROMPTS: { detail: '' } }));
 
 describe('AnalysisOptionsModal', () => {
 	it('calls onSubmit with folder and filename on confirm', async () => {
 		const app = new App();
 		app.vault.getAllLoadedFiles = () => [new TFolder('folder1'), new TFolder('folder2')];
 		const onSubmit = jest.fn();
-		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'default', ['default'], onSubmit);
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detail', ['detail'], onSubmit);
 		modal.open();
 
 		const confirmButton = modal.contentEl.querySelector('button')!;
 		await userEvent.click(confirmButton);
 
-		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'default');
+		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detail');
 	});
 
 	it('calls onSubmit with null on cancel', async () => {
 		const app = new App();
 		app.vault.getAllLoadedFiles = () => [new TFolder('folder1')];
 		const onSubmit = jest.fn();
-		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'default', ['default'], onSubmit);
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detail', ['detail'], onSubmit);
 		modal.open();
 
 		const buttons = modal.contentEl.querySelectorAll('button');
 		const cancelButton = buttons[1];
 		await userEvent.click(cancelButton);
 
-		expect(onSubmit).toHaveBeenCalledWith(null, 'summary.md', 'default');
+		expect(onSubmit).toHaveBeenCalledWith(null, 'summary.md', 'detail');
 	});
 });

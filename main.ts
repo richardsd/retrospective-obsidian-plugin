@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS: RetrospectivePluginSettings = {
 	selectedModel: '',
 	retrospectiveFilename: 'Retrospective Insights.md',
 	alwaysUseDefaultFilename: false,
-	analysisType: 'default',
+	analysisType: 'detail',
 };
 
 export default class RetrospectivePlugin extends Plugin {
@@ -376,7 +376,7 @@ export default class RetrospectivePlugin extends Plugin {
 					{
 						role: 'user',
 						content: [
-							ANALYSIS_PROMPTS[analysisType] || ANALYSIS_PROMPTS.default,
+							ANALYSIS_PROMPTS[analysisType] || ANALYSIS_PROMPTS.detail,
 							contentByNote
 								.map(
 									note => `note_file_path: ${note.file.name}
