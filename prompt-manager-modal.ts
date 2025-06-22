@@ -3,6 +3,7 @@ import RetrospectivePlugin from './main';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 import { PromptEditorModal } from './prompt-editor-modal';
 import { PromptNameModal } from './prompt-name-modal';
+import { ConfirmModal } from './confirm-modal';
 
 export class PromptManagerModal extends Modal {
 	plugin: RetrospectivePlugin;
@@ -36,7 +37,7 @@ export class PromptManagerModal extends Modal {
 			} else {
 				setting.addExtraButton(btn =>
 					btn
-						.setIcon('pencil')
+						.setIcon('edit-2')
 						.setTooltip('Rename prompt')
 						.onClick(() => this.renamePrompt(type, setting))
 				);
@@ -134,14 +135,16 @@ export class PromptManagerModal extends Modal {
 	}
 
 	deletePrompt(type: string) {
-		delete this.plugin.prompts[type];
-		delete this.plugin.settings.customPrompts[type];
-		this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
-		if (this.plugin.settings.analysisType === type) {
-			this.plugin.settings.analysisType = this.plugin.availableAnalysisTypes[0] || '';
-		}
-		this.plugin.saveSettings();
-		this.onOpen();
+		new ConfirmModal(this.app, `Delete "${type}" prompt?`, async () => {
+			delete this.plugin.prompts[type];
+			delete this.plugin.settings.customPrompts[type];
+			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+			if (this.plugin.settings.analysisType === type) {
+				this.plugin.settings.analysisType = this.plugin.availableAnalysisTypes[0] || '';
+			}
+			await this.plugin.saveSettings();
+			this.onOpen();
+		}).open();
 	}
 
 	onClose() {

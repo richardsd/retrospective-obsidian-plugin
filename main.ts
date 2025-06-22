@@ -5,6 +5,7 @@ import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 import { PromptEditorModal } from './prompt-editor-modal';
 import { PromptManagerModal } from './prompt-manager-modal';
 import { PromptNameModal } from './prompt-name-modal';
+import { ConfirmModal } from './confirm-modal';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -764,4 +765,11 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 	}
 }
 
-export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal, PromptManagerModal, PromptNameModal };
+export {
+	AnalysisOptionsModal,
+	RetrospectiveSettingTab,
+	PromptEditorModal,
+	PromptManagerModal,
+	PromptNameModal,
+	ConfirmModal,
+};
