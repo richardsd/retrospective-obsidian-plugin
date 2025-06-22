@@ -20,24 +20,30 @@ export class PromptEditorModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: `Edit ${this.title} Prompt` });
-		const editorContainer = contentEl.createDiv({ cls: 'prompt-editor-container' });
+
+		this.modalEl.addClass('prompt-editor-modal');
+
+		const header = contentEl.createDiv({ cls: 'prompt-editor-title' });
+		header.createEl('h2', { text: `Edit ${this.title} Prompt` });
+
+		const editorContainer = contentEl.createDiv({ cls: 'prompt-editor-text' });
 		const state = EditorState.create({ doc: this.prompt });
 		this.editor = new EditorView({ state, parent: editorContainer });
-		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
-		new ButtonComponent(buttonContainer).setButtonText('Save').onClick(() => {
+
+		const toolbar = contentEl.createDiv({ cls: 'prompt-editor-toolbar button-container' });
+		new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
 			const value = this.editor?.state.doc.toString() || '';
 			this.onSave(value);
 			this.close();
 		});
-		new ButtonComponent(buttonContainer).setButtonText('Reset').onClick(() => {
+		new ButtonComponent(toolbar).setButtonText('Reset').onClick(() => {
 			if (this.editor) {
 				this.editor.dispatch({
 					changes: { from: 0, to: this.editor.state.doc.length, insert: this.defaultPrompt },
 				});
 			}
 		});
-		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => this.close());
+		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
 	}
 
 	onClose() {
@@ -46,5 +52,6 @@ export class PromptEditorModal extends Modal {
 			this.editor.destroy();
 			this.editor = null;
 		}
+		this.modalEl.removeClass('prompt-editor-modal');
 	}
 }
