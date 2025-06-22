@@ -37,7 +37,7 @@ export class PromptManagerModal extends Modal {
 			} else {
 				setting.addExtraButton(btn =>
 					btn
-						.setIcon('edit-2')
+						.setIcon('rectangle-ellipsis')
 						.setTooltip('Rename prompt')
 						.onClick(() => this.renamePrompt(type, setting))
 				);
