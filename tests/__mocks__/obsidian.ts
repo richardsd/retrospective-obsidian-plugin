@@ -137,17 +137,24 @@ export class Setting {
 		return this;
 	}
 	addText(cb: (el: any) => void) {
-		cb({
-			setPlaceholder() {
-				return this;
+		const input = document.createElement('input');
+		const api = {
+			inputEl: input,
+			setPlaceholder(value: string) {
+				input.setAttribute('placeholder', value);
+				return api;
 			},
-			setValue() {
-				return this;
+			setValue(value: string) {
+				input.value = value;
+				return api;
 			},
-			onChange() {
-				return this;
+			onChange(fn: (value: string) => void) {
+				input.addEventListener('input', e => fn((e.target as HTMLInputElement).value));
+				return api;
 			},
-		});
+		};
+		cb(api);
+		this.containerEl.appendChild(input);
 		return this;
 	}
 	addDropdown(cb: any) {
