@@ -3,6 +3,7 @@ import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 import { PromptEditorModal } from './prompt-editor-modal';
+import { PromptManagerModal } from './prompt-manager-modal';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -751,32 +752,15 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					})
 			);
 
-		containerEl.createEl('h3', { text: 'Analysis Prompts' });
-		this.plugin.availableAnalysisTypes.forEach(type => {
-			new Setting(containerEl)
-				.setName(`${type} prompt`)
-				.setDesc('Edit or reset the analysis prompt.')
-				.addButton(button =>
-					button.setButtonText('Edit').onClick(() => {
-						new PromptEditorModal(
-							this.app,
-							type,
-							this.plugin.prompts[type],
-							DEFAULT_ANALYSIS_PROMPTS[type],
-							async value => {
-								this.plugin.prompts[type] = value;
-								if (value === DEFAULT_ANALYSIS_PROMPTS[type]) {
-									delete this.plugin.settings.customPrompts[type];
-								} else {
-									this.plugin.settings.customPrompts[type] = value;
-								}
-								await this.plugin.saveSettings();
-							}
-						).open();
-					})
-				);
-		});
+		new Setting(containerEl)
+			.setName('Manage Analysis Prompts')
+			.setDesc('Edit or reset any analysis prompt.')
+			.addButton(button =>
+				button.setButtonText('Open').onClick(() => {
+					new PromptManagerModal(this.app, this.plugin).open();
+				})
+			);
 	}
 }
 
-export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal };
+export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal, PromptManagerModal };
