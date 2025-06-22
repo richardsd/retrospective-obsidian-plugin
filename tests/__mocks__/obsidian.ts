@@ -220,3 +220,16 @@ export class Setting {
 		return this;
 	}
 }
+
+export class FuzzySuggestModal<T> extends Modal {
+	onChooseItem(_: T): void {}
+	getItems(): T[] {
+		return [];
+	}
+	getItemText(item: T): string {
+		return String(item);
+	}
+	open() {
+		super.open();
+	}
+}

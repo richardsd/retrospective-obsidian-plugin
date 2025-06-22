@@ -1,4 +1,15 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
+import {
+	App,
+	Plugin,
+	PluginSettingTab,
+	Setting,
+	TFile,
+	Notice,
+	Modal,
+	ButtonComponent,
+	TFolder,
+	FuzzySuggestModal,
+} from 'obsidian';
 import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
@@ -546,6 +557,29 @@ class RetrospectiveFileExistsModal extends Modal {
 	}
 }
 
+class FolderSuggestModal extends FuzzySuggestModal<TFolder> {
+	folders: TFolder[];
+	onChoose: (folder: TFolder) => void;
+
+	constructor(app: App, folders: TFolder[], onChoose: (folder: TFolder) => void) {
+		super(app);
+		this.folders = folders;
+		this.onChoose = onChoose;
+	}
+
+	getItems(): TFolder[] {
+		return this.folders;
+	}
+
+	getItemText(item: TFolder): string {
+		return item.path;
+	}
+
+	onChooseItem(item: TFolder) {
+		this.onChoose(item);
+	}
+}
+
 class AnalysisOptionsModal extends Modal {
 	onSubmit: (folder: string | null, filename: string, analysisType: string) => void;
 	defaultFolder?: string;
@@ -585,15 +619,25 @@ class AnalysisOptionsModal extends Modal {
 		const folderList = this.getAllFolders();
 		const folderRow = container.createDiv({ cls: 'option-row' });
 		folderRow.createEl('label', { text: 'Analysis Folder' });
-		const folderSelect = folderRow.createEl('select');
-		folderList.forEach(folder => {
-			const option = folderSelect.createEl('option', { text: folder.path });
-			option.value = folder.path;
+		const folderInput = folderRow.createEl('input', {
+			type: 'text',
+		});
+		folderInput.setAttribute('data-folder-input', 'true');
+		folderInput.value = this.defaultFolder || '';
+		let selectedFolder = folderInput.value;
+
+		folderInput.addEventListener('change', () => {
+			selectedFolder = folderInput.value.trim();
 		});
 
-		if (this.defaultFolder) {
-			folderSelect.value = this.defaultFolder;
-		}
+		const openFolderModal = () => {
+			new FolderSuggestModal(this.app, folderList, folder => {
+				selectedFolder = folder.path;
+				folderInput.value = folder.path;
+			}).open();
+		};
+		folderInput.addEventListener('focus', openFolderModal);
+		folderInput.addEventListener('click', openFolderModal);
 
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
@@ -620,7 +664,7 @@ class AnalysisOptionsModal extends Modal {
 			const filename = this.alwaysUseDefaultFilename
 				? this.defaultFilename
 				: input?.value.trim() || this.defaultFilename;
-			this.onSubmit(folderSelect.value, filename, typeSelect.value);
+			this.onSubmit(selectedFolder, filename, typeSelect.value);
 			this.close();
 		});
 

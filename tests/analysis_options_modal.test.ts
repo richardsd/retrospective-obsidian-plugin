@@ -23,6 +23,23 @@ describe('AnalysisOptionsModal', () => {
 		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detailed');
 	});
 
+	it('uses updated folder when input value changes', async () => {
+		const app = new App();
+		app.vault.getAllLoadedFiles = () => [new TFolder('folder1'), new TFolder('folder2')];
+		const onSubmit = jest.fn();
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
+		modal.open();
+
+		const input = modal.contentEl.querySelector('input[data-folder-input]') as HTMLInputElement;
+		input.value = 'folder2';
+		input.dispatchEvent(new Event('change'));
+
+		const confirmButton = modal.contentEl.querySelector('button')!;
+		await userEvent.click(confirmButton);
+
+		expect(onSubmit).toHaveBeenCalledWith('folder2', 'summary.md', 'detailed');
+	});
+
 	it('calls onSubmit with null on cancel', async () => {
 		const app = new App();
 		app.vault.getAllLoadedFiles = () => [new TFolder('folder1')];
