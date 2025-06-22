@@ -2,7 +2,7 @@
 
 A plugin that generates insightful retrospective summaries from your work logs, helping streamline Scrum meetings and track progress.
 
-![Plugin demo](docs/videos/retrospective_plugin_demo.gif)
+![Animated plugin demo showing summary generation](docs/videos/retrospective_plugin_demo.gif)
 
 ## Features
 
@@ -62,7 +62,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
 - **Manage Analysis Prompts**: Opens a dialog listing all prompts. Prompts can be added, renamed inline, deleted (with confirmation), and edited in a wide CodeMirror 6 editor with a sticky title and toolbar, or reset to their defaults.
 
-![Note example](docs/screenshots/plugin_settings.png)
+![Settings panel with API configuration options](docs/screenshots/plugin_settings.png)
 
 ## Usage
 
@@ -70,17 +70,17 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 - Use the book icon in the ribbon to start generating a retrospective summary.
 
-![Note example](docs/screenshots/plugin_ribbon.png)
+![Ribbon icon used to trigger the plugin](docs/screenshots/plugin_ribbon.png)
 
 - Alternatively, right-click a folder in the file explorer and select `Generate Retrospective for this Folder`.
 
-![Note example](docs/screenshots/file_selection.png)
+![Context menu item to generate a retrospective for a folder](docs/screenshots/file_selection.png)
 
 ### File Selection
 
 - Upon clicking the icon, a modal prompts you to choose the analysis folder, analysis type, and summary file name. The field is pre-filled with the default value so you can accept or modify it. When **Always Use Default Filename** is enabled, only the folder and analysis type selections are shown.
 
-![Note example](docs/screenshots/folder_selection.png)
+![Modal for choosing folder, analysis type, and filename](docs/screenshots/folder_selection.png)
 
 - If a retrospective insights file already exists, choose whether to append, overwrite, or cancel.
 
@@ -94,7 +94,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 The generated summary is saved as **`Retrospective Insights.md`** inside the selected folder.
 
-![Note example](docs/screenshots/summary_command.png)
+![Command palette entry to start the summary](docs/screenshots/summary_command.png)
 
 ## Development
 
@@ -180,7 +180,7 @@ npm run generate-mocks
 
 This command runs the Python script (`convert_to_markdown.py`) located in the `scripts` folder, using the JSON file (`daily_logs.json`) inside the `mocks` folder. The generated markdown files will be placed in the `obsidian_import` folder.
 
-![Note example](docs/screenshots/note_example.png)
+![Example of a generated daily note in Obsidian](docs/screenshots/note_example.png)
 
 ### Import Mock Data to Obsidian
 
