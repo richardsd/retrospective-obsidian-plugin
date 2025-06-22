@@ -4,6 +4,7 @@ import pLimit from 'p-limit';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 import { PromptEditorModal } from './prompt-editor-modal';
 import { PromptManagerModal } from './prompt-manager-modal';
+import { PromptNameModal } from './prompt-name-modal';
 
 interface RetrospectivePluginSettings {
 	baseApiUrl: string;
@@ -338,7 +339,7 @@ export default class RetrospectivePlugin extends Plugin {
 					friendlyMessage,
 					async () => {
 						this.prepareRequest();
-						await this.generateSummary(summarizeFilePath, contentByNote);
+						await this.generateSummary(summarizeFilePath, contentByNote, analysisType);
 					},
 					() => {
 						const setting = (
@@ -763,4 +764,4 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 	}
 }
 
-export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal, PromptManagerModal };
+export { AnalysisOptionsModal, RetrospectiveSettingTab, PromptEditorModal, PromptManagerModal, PromptNameModal };
