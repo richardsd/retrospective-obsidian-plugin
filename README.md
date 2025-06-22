@@ -56,6 +56,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 - **Available Models**: Select an LLM model from the dropdown to use for generating retrospectives.
 - **Refresh Models**: Use the icon next to the model list to fetch the latest models from the API.
+- **Test API Connection**: Use the **Test** button to verify the configured API URL and key.
 - If no models are returned, the dropdown will be cleared.
 - **Analysis Type**: Choose which analysis prompt to use when generating summaries. Available types include **`detailed`** for a detailed breakdown and **`concise`** for a shorter summary.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.

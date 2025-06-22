@@ -98,6 +98,7 @@ export default class RetrospectivePlugin extends Plugin {
 			console.error('Error fetching models:', error);
 			this.availableModels = [];
 			this.settings.selectedModel = '';
+			await this.saveSettings();
 			new Notice('Unable to load available models. Please check your API settings.');
 		}
 	}
@@ -710,6 +711,22 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					this.display();
 				})
 		);
+
+		new Setting(containerEl)
+			.setName('Test API Connection')
+			.setDesc('Ensure the API URL and key are valid by fetching models.')
+			.addButton(button =>
+				button.setButtonText('Test').onClick(async () => {
+					new Notice('Testing API connection...');
+					await this.plugin.refreshAvailableModels();
+					if (this.plugin.availableModels.length > 0) {
+						new Notice('API connection successful.');
+					} else {
+						new Notice('API reachable but no models returned.');
+					}
+					this.display();
+				})
+			);
 
 		new Setting(containerEl)
 			.setName('Analysis Type')
