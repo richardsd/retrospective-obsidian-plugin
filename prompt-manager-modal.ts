@@ -19,9 +19,12 @@ export class PromptManagerModal extends Modal {
 		contentEl.createEl('h2', { text: 'Manage Analysis Prompts' });
 
 		this.plugin.availableAnalysisTypes.forEach(type => {
-			const setting = new Setting(contentEl)
-				.setName(`${type} prompt`)
-				.addButton(btn => btn.setButtonText('Edit').onClick(() => this.openEditor(type)));
+			const setting = new Setting(contentEl).setName(`${type} prompt`).addExtraButton(btn =>
+				btn
+					.setIcon('pencil')
+					.setTooltip('Edit prompt')
+					.onClick(() => this.openEditor(type))
+			);
 
 			if (DEFAULT_ANALYSIS_PROMPTS[type]) {
 				setting.addExtraButton(btn =>
@@ -35,7 +38,7 @@ export class PromptManagerModal extends Modal {
 					btn
 						.setIcon('pencil')
 						.setTooltip('Rename prompt')
-						.onClick(() => this.renamePrompt(type))
+						.onClick(() => this.renamePrompt(type, setting))
 				);
 				setting.addExtraButton(btn =>
 					btn
@@ -79,23 +82,49 @@ export class PromptManagerModal extends Modal {
 		}).open();
 	}
 
-	renamePrompt(oldName: string) {
-		new PromptNameModal(this.app, oldName, async newName => {
-			if (!newName || oldName === newName || this.plugin.prompts[newName]) return;
-			const content = this.plugin.prompts[oldName];
-			delete this.plugin.prompts[oldName];
-			this.plugin.prompts[newName] = content;
-			if (this.plugin.settings.customPrompts[oldName] !== undefined) {
-				this.plugin.settings.customPrompts[newName] = this.plugin.settings.customPrompts[oldName];
-				delete this.plugin.settings.customPrompts[oldName];
-			}
-			if (this.plugin.settings.analysisType === oldName) {
-				this.plugin.settings.analysisType = newName;
-			}
-			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
-			await this.plugin.saveSettings();
-			this.onOpen();
-		}).open();
+	renamePrompt(oldName: string, setting: Setting) {
+		const { nameEl, controlEl } = setting;
+		nameEl.empty();
+		const input = nameEl.createEl('input', {
+			type: 'text',
+			value: oldName,
+		});
+		controlEl.empty();
+
+		setting.addExtraButton(btn =>
+			btn
+				.setIcon('check')
+				.setTooltip('Save name')
+				.onClick(async () => {
+					const newName = input.value.trim();
+					if (!newName || newName === oldName || this.plugin.prompts[newName]) {
+						this.onOpen();
+						return;
+					}
+
+					const content = this.plugin.prompts[oldName];
+					delete this.plugin.prompts[oldName];
+					this.plugin.prompts[newName] = content;
+					if (this.plugin.settings.customPrompts[oldName] !== undefined) {
+						this.plugin.settings.customPrompts[newName] = this.plugin.settings.customPrompts[oldName];
+						delete this.plugin.settings.customPrompts[oldName];
+					}
+					if (this.plugin.settings.analysisType === oldName) {
+						this.plugin.settings.analysisType = newName;
+					}
+					this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+					await this.plugin.saveSettings();
+					this.onOpen();
+				})
+		);
+		setting.addExtraButton(btn =>
+			btn
+				.setIcon('x')
+				.setTooltip('Cancel')
+				.onClick(() => this.onOpen())
+		);
+
+		input.focus();
 	}
 
 	resetPrompt(type: string) {
