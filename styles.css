@@ -44,10 +44,10 @@
 /* Prompt editor layout */
 .prompt-editor-modal {
 	width: 800px;
+	height: 80vh;
 	max-height: 80vh;
 	display: flex;
 	flex-direction: column;
-	min-height: 300px;
 }
 
 .prompt-editor-title {
