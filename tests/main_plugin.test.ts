@@ -179,6 +179,37 @@ describe('RetrospectivePlugin core features', () => {
 		expect(refreshSpy).toHaveBeenCalled();
 	});
 
+	it('shows spinner and disables refresh button while fetching', async () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		tab.containerEl = container;
+		let resolveRefresh: () => void = () => {};
+		jest.spyOn(plugin, 'refreshAvailableModels').mockImplementation(
+			() =>
+				new Promise<void>(resolve => {
+					resolveRefresh = resolve;
+				})
+		);
+
+		tab.display();
+
+		const refreshButton = Array.from(container.querySelectorAll('button')).find(
+			btn => btn.getAttribute('aria-label') === 'Refresh models'
+		) as HTMLButtonElement;
+
+		const clickPromise = userEvent.click(refreshButton);
+		await clickPromise;
+
+		expect(refreshButton.getAttribute('aria-disabled')).toBe('true');
+		expect(refreshButton.querySelector('.spinner')).not.toBeNull();
+
+		resolveRefresh();
+		await Promise.resolve();
+
+		expect(refreshButton.getAttribute('aria-disabled')).toBe('false');
+		expect(refreshButton.querySelector('.spinner')).toBeNull();
+	});
+
 	it('clears dropdown when refresh returns no models', async () => {
 		const container = document.createElement('div');
 		const tab = new RetrospectiveSettingTab(app, plugin);

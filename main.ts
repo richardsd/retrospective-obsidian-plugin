@@ -706,8 +706,16 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 				.setIcon('refresh-ccw')
 				.setTooltip('Refresh models')
 				.onClick(async () => {
-					await this.plugin.refreshAvailableModels();
-					this.display();
+					const el = (button as unknown as { extraSettingsEl: HTMLElement }).extraSettingsEl;
+					button.setDisabled?.(true);
+					this.plugin.addSpinner(el);
+					try {
+						await this.plugin.refreshAvailableModels();
+					} finally {
+						this.plugin.removeSpinner(el);
+						button.setDisabled?.(false);
+						this.display();
+					}
 				})
 		);
 

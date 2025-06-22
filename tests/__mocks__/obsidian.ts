@@ -202,7 +202,8 @@ export class Setting {
 
 	addExtraButton(cb: any) {
 		const button = document.createElement('button');
-		cb({
+		const api = {
+			extraSettingsEl: button,
 			setIcon(icon: string) {
 				button.setAttribute('data-icon', icon);
 				return this;
@@ -215,7 +216,13 @@ export class Setting {
 				button.addEventListener('click', fn);
 				return this;
 			},
-		});
+			setDisabled(disabled: boolean) {
+				(button as HTMLButtonElement).disabled = disabled;
+				button.setAttribute('aria-disabled', disabled ? 'true' : 'false');
+				return this;
+			},
+		};
+		cb(api);
 		this.containerEl.appendChild(button);
 		return this;
 	}
