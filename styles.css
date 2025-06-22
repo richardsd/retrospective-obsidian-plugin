@@ -41,6 +41,34 @@
 	cursor: pointer; /* Allow interaction for cancelling the request */
 }
 
+/* Prompt editor layout */
+.prompt-editor-modal {
+	width: 700px;
+	max-height: 80vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.prompt-editor-title {
+	position: sticky;
+	top: 0;
+	background-color: var(--background-primary);
+	margin-bottom: 10px;
+	z-index: 1;
+}
+
+.prompt-editor-text {
+	flex: 1;
+	overflow-y: auto;
+}
+
+.prompt-editor-toolbar {
+	position: sticky;
+	bottom: 0;
+	background-color: var(--background-primary);
+	padding-top: 10px;
+}
+
 /* Spinner Animation */
 @keyframes spin {
 	0% {

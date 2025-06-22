@@ -60,7 +60,7 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 - **Analysis Type**: Choose which analysis prompt to use when generating summaries. Available types include **`detailed`** for a detailed breakdown and **`concise`** for a shorter summary.
 - **Default Retrospective File Name**: File name used when saving summaries if no name is provided.
 - **Always Use Default Filename**: When enabled, skip the filename prompt and use the default name for every run.
-- **Edit Analysis Prompts**: Open a dialog to modify the text of each analysis prompt or reset it to its original form.
+- **Edit Analysis Prompts**: Opens a wide dialog powered by CodeMirror 6 to modify prompt text or reset it to the default. The dialog keeps the title and action toolbar visible while you scroll.
 
 ![Note example](docs/screenshots/plugin_settings.png)
 
