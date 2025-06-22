@@ -43,8 +43,7 @@
 
 /* Prompt editor layout */
 .prompt-editor-modal {
-	width: 700px;
-	height: 80vh;
+	width: 800px;
 	max-height: 80vh;
 	display: flex;
 	flex-direction: column;
@@ -62,8 +61,6 @@
 .prompt-editor-text {
 	flex: 1;
 	overflow-y: auto;
-	height: 60vh;
-	max-height: 60vh;
 }
 
 .prompt-editor-toolbar {
