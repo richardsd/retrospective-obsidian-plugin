@@ -2,6 +2,7 @@ import { App, Modal, Setting } from 'obsidian';
 import RetrospectivePlugin from './main';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 import { PromptEditorModal } from './prompt-editor-modal';
+import { PromptNameModal } from './prompt-name-modal';
 
 export class PromptManagerModal extends Modal {
 	plugin: RetrospectivePlugin;
@@ -18,16 +19,28 @@ export class PromptManagerModal extends Modal {
 		contentEl.createEl('h2', { text: 'Manage Analysis Prompts' });
 
 		this.plugin.availableAnalysisTypes.forEach(type => {
-			new Setting(contentEl)
+			const setting = new Setting(contentEl)
 				.setName(`${type} prompt`)
-				.addButton(btn => btn.setButtonText('Edit').onClick(() => this.openEditor(type)))
-				.addExtraButton(btn =>
+				.addButton(btn => btn.setButtonText('Edit').onClick(() => this.openEditor(type)));
+
+			if (DEFAULT_ANALYSIS_PROMPTS[type]) {
+				setting.addExtraButton(btn =>
 					btn
 						.setIcon('rotate-ccw')
 						.setTooltip('Reset to default')
 						.onClick(() => this.resetPrompt(type))
 				);
+			} else {
+				setting.addExtraButton(btn =>
+					btn
+						.setIcon('pencil')
+						.setTooltip('Rename prompt')
+						.onClick(() => this.renamePrompt(type))
+				);
+			}
 		});
+
+		new Setting(contentEl).addButton(btn => btn.setButtonText('Add Prompt').onClick(() => this.addPrompt()));
 	}
 
 	openEditor(type: string) {
@@ -46,6 +59,37 @@ export class PromptManagerModal extends Modal {
 				await this.plugin.saveSettings();
 			}
 		).open();
+	}
+
+	addPrompt() {
+		new PromptNameModal(this.app, '', async name => {
+			if (this.plugin.prompts[name]) return;
+			this.plugin.prompts[name] = '';
+			this.plugin.settings.customPrompts[name] = '';
+			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+			await this.plugin.saveSettings();
+			this.onOpen();
+			this.openEditor(name);
+		}).open();
+	}
+
+	renamePrompt(oldName: string) {
+		new PromptNameModal(this.app, oldName, async newName => {
+			if (!newName || oldName === newName || this.plugin.prompts[newName]) return;
+			const content = this.plugin.prompts[oldName];
+			delete this.plugin.prompts[oldName];
+			this.plugin.prompts[newName] = content;
+			if (this.plugin.settings.customPrompts[oldName] !== undefined) {
+				this.plugin.settings.customPrompts[newName] = this.plugin.settings.customPrompts[oldName];
+				delete this.plugin.settings.customPrompts[oldName];
+			}
+			if (this.plugin.settings.analysisType === oldName) {
+				this.plugin.settings.analysisType = newName;
+			}
+			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+			await this.plugin.saveSettings();
+			this.onOpen();
+		}).open();
 	}
 
 	resetPrompt(type: string) {
