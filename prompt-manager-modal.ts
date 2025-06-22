@@ -37,6 +37,12 @@ export class PromptManagerModal extends Modal {
 						.setTooltip('Rename prompt')
 						.onClick(() => this.renamePrompt(type))
 				);
+				setting.addExtraButton(btn =>
+					btn
+						.setIcon('trash')
+						.setTooltip('Delete prompt')
+						.onClick(() => this.deletePrompt(type))
+				);
 			}
 		});
 
@@ -96,6 +102,17 @@ export class PromptManagerModal extends Modal {
 		this.plugin.prompts[type] = DEFAULT_ANALYSIS_PROMPTS[type];
 		delete this.plugin.settings.customPrompts[type];
 		this.plugin.saveSettings();
+	}
+
+	deletePrompt(type: string) {
+		delete this.plugin.prompts[type];
+		delete this.plugin.settings.customPrompts[type];
+		this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+		if (this.plugin.settings.analysisType === type) {
+			this.plugin.settings.analysisType = this.plugin.availableAnalysisTypes[0] || '';
+		}
+		this.plugin.saveSettings();
+		this.onOpen();
 	}
 
 	onClose() {
