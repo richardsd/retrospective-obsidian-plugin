@@ -47,6 +47,7 @@
 	max-height: 80vh;
 	display: flex;
 	flex-direction: column;
+	min-height: 300px;
 }
 
 .prompt-editor-title {
@@ -60,6 +61,8 @@
 .prompt-editor-text {
 	flex: 1;
 	overflow-y: auto;
+	min-height: 200px;
+	max-height: 60vh;
 }
 
 .prompt-editor-toolbar {
