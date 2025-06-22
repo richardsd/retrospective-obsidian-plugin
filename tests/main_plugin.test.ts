@@ -163,6 +163,34 @@ describe('RetrospectivePlugin core features', () => {
 		expect(() => tab.display()).not.toThrow();
 	});
 
+	it('masks API key input by default and toggles visibility', async () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		plugin.settings.apiKey = 'secret';
+		tab.containerEl = container;
+		tab.display();
+
+		const apiKeyInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+		expect(apiKeyInput).toBeTruthy();
+		expect(apiKeyInput.value).toBe('secret');
+
+		const toggleButton = Array.from(container.querySelectorAll('button')).find(
+			btn => btn.getAttribute('aria-label') === 'Toggle API key visibility'
+		) as HTMLButtonElement;
+
+		await userEvent.click(toggleButton);
+
+		expect(apiKeyInput.type).toBe('text');
+		expect(apiKeyInput.value).toBe('secret');
+
+		tab.display();
+		const newInput = Array.from(container.querySelectorAll('input')).find(
+			i => (i as HTMLInputElement).value === 'secret'
+		) as HTMLInputElement;
+		expect(newInput.type).toBe('text');
+		expect(newInput.value).toBe('secret');
+	});
+
 	it('refreshes models when refresh button clicked', async () => {
 		const container = document.createElement('div');
 		const tab = new RetrospectiveSettingTab(app, plugin);

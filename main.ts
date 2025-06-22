@@ -40,6 +40,7 @@ export default class RetrospectivePlugin extends Plugin {
 	summaryFileWasCreated = false;
 	summaryFilePath: string | null = null;
 	appendToExistingFile = false;
+	apiKeyVisible = false;
 
 	private prepareRequest() {
 		if (this.controller) {
@@ -671,18 +672,31 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					})
 			);
 
-		new Setting(containerEl)
+		const apiKeySetting = new Setting(containerEl)
 			.setName('API Key')
-			.setDesc('API key used to access the summarization service.')
-			.addText(text =>
-				text
-					.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
-					.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
-					.onChange(async value => {
-						this.plugin.settings.apiKey = value;
-						await this.plugin.saveSettings();
-					})
-			);
+			.setDesc('API key used to access the summarization service.');
+
+		let apiKeyInput: { inputEl: HTMLInputElement };
+		apiKeySetting.addText(text => {
+			apiKeyInput = text as unknown as { inputEl: HTMLInputElement };
+			text.setPlaceholder(`${DEFAULT_SETTINGS.apiKey}`)
+				.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
+				.onChange(async value => {
+					this.plugin.settings.apiKey = value;
+					await this.plugin.saveSettings();
+				});
+			apiKeyInput.inputEl.type = this.plugin.apiKeyVisible ? 'text' : 'password';
+		});
+		apiKeySetting.addExtraButton(button =>
+			button
+				.setIcon(this.plugin.apiKeyVisible ? 'eye-off' : 'eye')
+				.setTooltip('Toggle API key visibility')
+				.onClick(() => {
+					this.plugin.apiKeyVisible = !this.plugin.apiKeyVisible;
+					apiKeyInput.inputEl.type = this.plugin.apiKeyVisible ? 'text' : 'password';
+					button.setIcon(this.plugin.apiKeyVisible ? 'eye-off' : 'eye');
+				})
+		);
 
 		const modelSetting = new Setting(containerEl)
 			.setName('Summarization Model')
