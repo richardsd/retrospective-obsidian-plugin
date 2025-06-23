@@ -95,6 +95,25 @@ export class FuzzySuggestModal<T> extends Modal {
 	}
 }
 
+export class AbstractInputSuggest<T> extends Modal {
+	inputEl: HTMLInputElement;
+	constructor(app: App, inputEl: HTMLInputElement) {
+		super(app);
+		this.inputEl = inputEl;
+	}
+	setValue(value: string) {
+		this.inputEl.value = value;
+	}
+	getValue(): string {
+		return this.inputEl.value;
+	}
+	onSelect(_callback: (value: T, evt: MouseEvent | KeyboardEvent) => any) {
+		return this;
+	}
+	open() {}
+	close() {}
+}
+
 export class App {
 	vault: any;
 	workspace: any;
@@ -103,6 +122,7 @@ export class App {
 		this.vault = {
 			files,
 			getAllLoadedFiles: () => Object.values(files),
+			getAllFolders: () => Object.values(files).filter(f => f instanceof TFolder),
 			getAbstractFileByPath: (path: string) => files[path],
 			read: (file: TFile) => file.content,
 			modify: (file: TFile, content: string) => {
