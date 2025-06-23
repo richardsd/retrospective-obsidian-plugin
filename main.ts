@@ -577,6 +577,7 @@ class FolderSuggestModal extends FuzzySuggestModal<TFolder> {
 
 	onChooseItem(item: TFolder) {
 		this.onChoose(item);
+		this.close();
 	}
 }
 
