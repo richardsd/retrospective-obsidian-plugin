@@ -596,6 +596,9 @@ class AnalysisOptionsModal extends Modal {
 		new FolderSuggest(this.app, folderInput);
 		// Ensure suggestions don't appear until the user focuses the field
 		folderInput.blur();
+		// Some Obsidian modals automatically focus the first input. Delay
+		// blurring to override that default behaviour.
+		setTimeout(() => folderInput.blur());
 
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
