@@ -1,4 +1,5 @@
 import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, Modal, ButtonComponent, TFolder } from 'obsidian';
+import { FolderSuggest } from './folder-suggest';
 import { SummarizationFailedModal } from './summarization-failed-modal';
 import pLimit from 'p-limit';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
@@ -583,18 +584,16 @@ class AnalysisOptionsModal extends Modal {
 			text: 'Choose Analysis Folder and Summary File Name',
 		});
 
-		const folderList = this.getAllFolders();
 		const folderRow = container.createDiv({ cls: 'option-row' });
 		folderRow.createEl('label', { text: 'Analysis Folder' });
-		const folderSelect = folderRow.createEl('select');
-		folderList.forEach(folder => {
-			const option = folderSelect.createEl('option', { text: folder.path });
-			option.value = folder.path;
+		const folderInput = folderRow.createEl('input', {
+			type: 'text',
+			cls: 'folder-input',
 		});
-
 		if (this.defaultFolder) {
-			folderSelect.value = this.defaultFolder;
+			folderInput.value = this.defaultFolder;
 		}
+		new FolderSuggest(this.app, folderInput);
 
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
@@ -621,7 +620,7 @@ class AnalysisOptionsModal extends Modal {
 			const filename = this.alwaysUseDefaultFilename
 				? this.defaultFilename
 				: input?.value.trim() || this.defaultFilename;
-			this.onSubmit(folderSelect.value, filename, typeSelect.value);
+			this.onSubmit(folderInput.value, filename, typeSelect.value);
 			this.close();
 		});
 
@@ -629,11 +628,6 @@ class AnalysisOptionsModal extends Modal {
 			this.onSubmit(null, this.defaultFilename, typeSelect.value);
 			this.close();
 		});
-	}
-
-	getAllFolders(): TFolder[] {
-		const allFiles = this.app.vault.getAllLoadedFiles();
-		return allFiles.filter(file => file instanceof TFolder) as TFolder[];
 	}
 
 	onOpen() {
