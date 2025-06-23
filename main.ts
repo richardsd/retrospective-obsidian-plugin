@@ -594,6 +594,8 @@ class AnalysisOptionsModal extends Modal {
 			folderInput.value = this.defaultFolder;
 		}
 		new FolderSuggest(this.app, folderInput);
+		// Ensure suggestions don't appear until the user focuses the field
+		folderInput.blur();
 
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
