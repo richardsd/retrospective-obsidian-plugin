@@ -1,24 +1,24 @@
-import { App, TFolder, FuzzySuggestModal } from 'obsidian';
+import { App, TFolder, AbstractInputSuggest } from 'obsidian';
 
-export class FolderSuggest extends FuzzySuggestModal<TFolder> {
+export class FolderSuggest extends AbstractInputSuggest<TFolder> {
 	inputEl: HTMLInputElement;
 
 	constructor(app: App, inputEl: HTMLInputElement) {
-		super(app);
+		super(app, inputEl);
 		this.inputEl = inputEl;
-		this.inputEl.addEventListener('focus', () => this.open());
 	}
 
-	getItems(): TFolder[] {
-		const allFiles = this.app.vault.getAllLoadedFiles();
-		return allFiles.filter(f => f instanceof TFolder) as TFolder[];
+	getSuggestions(query: string): TFolder[] {
+		return this.app.vault.getAllFolders().filter(f => f.path.toLowerCase().includes(query.toLowerCase()));
 	}
 
-	getItemText(item: TFolder): string {
-		return item.path;
+	renderSuggestion(item: TFolder, el: HTMLElement) {
+		el.setText(item.path);
 	}
 
-	onChooseItem(item: TFolder): void {
+	selectSuggestion(item: TFolder) {
 		this.inputEl.value = item.path;
+		this.inputEl.dispatchEvent(new Event('input'));
+		this.close();
 	}
 }
