@@ -17,10 +17,13 @@ describe('AnalysisOptionsModal', () => {
 		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
 		modal.open();
 
+		const folderInput = modal.contentEl.querySelector('input.folder-input') as HTMLInputElement;
+		folderInput.value = 'folder2';
+
 		const confirmButton = modal.contentEl.querySelector('button')!;
 		await userEvent.click(confirmButton);
 
-		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detailed');
+		expect(onSubmit).toHaveBeenCalledWith('folder2', 'summary.md', 'detailed');
 	});
 
 	it('calls onSubmit with null on cancel', async () => {

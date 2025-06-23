@@ -76,6 +76,25 @@ export class TFolder extends TAbstractFile {
 	}
 }
 
+export class FuzzySuggestModal<T> extends Modal {
+	inputEl: HTMLInputElement;
+	items: T[] = [];
+	getItems(): T[] {
+		return this.items;
+	}
+	getItemText(item: T): string {
+		return String(item);
+	}
+	onChooseItem(_item: T, _evt: MouseEvent | KeyboardEvent) {}
+	constructor(app: App) {
+		super(app);
+		this.inputEl = document.createElement('input');
+	}
+	open() {
+		this.onOpen();
+	}
+}
+
 export class App {
 	vault: any;
 	workspace: any;
