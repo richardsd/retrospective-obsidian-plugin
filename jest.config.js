@@ -7,6 +7,6 @@ module.exports = {
 	testEnvironment: 'jsdom', // Use jsdom for DOM APIs
 	roots: ['<rootDir>/tests'], // Where your test files are located
 	moduleNameMapper: {
-		'^prompts/(.*)$': '<rootDir>/prompts/$1',
+		'^prompts/(.*)$': '<rootDir>/src/prompts/$1',
 	},
 };
