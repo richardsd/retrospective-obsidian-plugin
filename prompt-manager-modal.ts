@@ -132,10 +132,12 @@ export class PromptManagerModal extends Modal {
 	}
 
 	resetPrompt(type: string) {
-		this.plugin.prompts[type] = DEFAULT_ANALYSIS_PROMPTS[type];
-		delete this.plugin.settings.customPrompts[type];
-		this.plugin.saveSettings();
-		this.onOpen();
+		new ConfirmModal(this.app, `Reset "${type}" prompt? This will discard current changes.`, async () => {
+			this.plugin.prompts[type] = DEFAULT_ANALYSIS_PROMPTS[type];
+			delete this.plugin.settings.customPrompts[type];
+			await this.plugin.saveSettings();
+			this.onOpen();
+		}).open();
 	}
 
 	deletePrompt(type: string) {
