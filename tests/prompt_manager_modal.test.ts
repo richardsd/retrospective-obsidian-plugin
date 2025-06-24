@@ -8,6 +8,13 @@ interface MockConfirm {
 	open: jest.Mock;
 }
 
+interface PluginMock {
+	prompts: Record<string, string>;
+	settings: { customPrompts: Record<string, string> };
+	availableAnalysisTypes: string[];
+	saveSettings: jest.Mock;
+}
+
 jest.mock('../confirm-modal', () => {
 	const modalInstances: MockConfirm[] = [];
 	return {
@@ -27,12 +34,12 @@ jest.mock('prompts/analysis-prompts', () => ({
 
 const { modalInstances } = jest.requireMock('../confirm-modal') as { modalInstances: MockConfirm[] };
 
-const mockedPrompts = require('prompts/analysis-prompts').DEFAULT_ANALYSIS_PROMPTS;
+const mockedPrompts = DEFAULT_ANALYSIS_PROMPTS;
 
 describe('PromptManagerModal', () => {
 	it('hides reset icon when default prompt is unchanged', () => {
 		const app = new App();
-		const plugin: any = {
+		const plugin: PluginMock = {
 			prompts: { ...mockedPrompts },
 			settings: { customPrompts: {} },
 			availableAnalysisTypes: Object.keys(mockedPrompts),
@@ -46,7 +53,7 @@ describe('PromptManagerModal', () => {
 
 	it('shows reset icon when default prompt is changed', () => {
 		const app = new App();
-		const plugin: any = {
+		const plugin: PluginMock = {
 			prompts: { detailed: 'custom', concise: mockedPrompts.concise },
 			settings: { customPrompts: { detailed: 'custom' } },
 			availableAnalysisTypes: Object.keys(mockedPrompts),
@@ -60,7 +67,7 @@ describe('PromptManagerModal', () => {
 
 	it('confirms before resetting prompt', () => {
 		const app = new App();
-		const plugin: any = {
+		const plugin: PluginMock = {
 			prompts: { detailed: 'custom', concise: mockedPrompts.concise },
 			settings: { customPrompts: { detailed: 'custom' } },
 			availableAnalysisTypes: Object.keys(mockedPrompts),
