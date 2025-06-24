@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 /** @type {import('eslint').Linter.Config[]} */
 export default [
 	{
-		ignores: ['main.js', 'src/prompts/*.prompt.ts'],
+		ignores: ['dist/**', 'main.js', 'src/prompts/*.prompt.ts'],
 	},
 	{
 		files: ['**/*.{js,mjs,cjs,ts}'],
