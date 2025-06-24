@@ -84,3 +84,8 @@
 		transform: rotate(360deg);
 	}
 }
+
+/* Wider text input for default retrospective file name */
+.retrospective-filename-input {
+	width: 300px;
+}
