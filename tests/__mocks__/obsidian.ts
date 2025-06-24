@@ -2,9 +2,11 @@
 export class Modal {
 	app: any;
 	contentEl: HTMLElement;
+	modalEl: HTMLElement;
 	constructor(app: any) {
 		this.app = app;
 		this.contentEl = document.createElement('div');
+		this.modalEl = document.createElement('div');
 	}
 	open() {
 		this.onOpen();
@@ -20,6 +22,14 @@ export class Modal {
 	if (options.value !== undefined) (el as any).value = options.value;
 	this.appendChild(el);
 	return el;
+};
+
+(HTMLElement.prototype as any).addClass = function (cls: string) {
+	this.classList.add(cls);
+};
+
+(HTMLElement.prototype as any).removeClass = function (cls: string) {
+	this.classList.remove(cls);
 };
 
 (HTMLElement.prototype as any).createDiv = function (options: any = {}) {
