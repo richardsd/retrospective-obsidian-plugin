@@ -20,7 +20,7 @@ export class PromptManagerModal extends Modal {
 		contentEl.createEl('h2', { text: 'Manage Analysis Prompts' });
 
 		this.plugin.availableAnalysisTypes.forEach(type => {
-			const setting = new Setting(contentEl).setName(`${type} prompt`).addExtraButton(btn =>
+			const setting = new Setting(contentEl).setName(`${type}`).addExtraButton(btn =>
 				btn
 					.setIcon('pencil')
 					.setTooltip('Edit prompt')
