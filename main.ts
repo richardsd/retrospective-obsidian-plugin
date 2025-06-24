@@ -423,7 +423,6 @@ ${note.content}`
 			this.controller.abort();
 			this.controller = null;
 			this.requestInProgress = false;
-			new Notice('The request was canceled.');
 			this.endRequest();
 		}
 	}
