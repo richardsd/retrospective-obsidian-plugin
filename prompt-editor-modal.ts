@@ -27,7 +27,10 @@ export class PromptEditorModal extends Modal {
 		header.createEl('h2', { text: `Edit ${this.title} Prompt` });
 
 		const editorContainer = contentEl.createDiv({ cls: 'prompt-editor-text' });
-		const state = EditorState.create({ doc: this.prompt });
+		const state = EditorState.create({
+			doc: this.prompt,
+			extensions: [EditorView.lineWrapping],
+		});
 		this.editor = new EditorView({ state, parent: editorContainer });
 
 		const toolbar = contentEl.createDiv({ cls: 'prompt-editor-toolbar button-container' });
