@@ -742,15 +742,15 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Default Retrospective File Name')
 			.setDesc('File name used when saving summaries by default.')
-			.addText(text =>
-				text
-					.setPlaceholder(`${DEFAULT_SETTINGS.retrospectiveFilename}`)
+			.addText(text => {
+				text.setPlaceholder(`${DEFAULT_SETTINGS.retrospectiveFilename}`)
 					.setValue(this.plugin?.settings?.retrospectiveFilename || DEFAULT_SETTINGS.retrospectiveFilename)
 					.onChange(async value => {
 						this.plugin.settings.retrospectiveFilename = value;
 						await this.plugin.saveSettings();
-					})
-			);
+					});
+				text.inputEl.classList.add('retrospective-filename-input');
+			});
 
 		new Setting(containerEl)
 			.setName('Always Use Default Filename')
