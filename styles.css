@@ -48,6 +48,7 @@
 	max-height: 80vh;
 	display: flex;
 	flex-direction: column;
+	position: relative;
 }
 
 .prompt-editor-title {
@@ -62,6 +63,7 @@
 	flex: 1;
 	overflow-y: auto;
 	position: relative;
+	padding-bottom: 50px;
 }
 
 .prompt-editor-text .cm-editor {
@@ -69,8 +71,10 @@
 }
 
 .prompt-editor-toolbar {
-	position: sticky;
+	position: absolute;
 	bottom: 0;
+	left: 0;
+	width: 100%;
 	background-color: var(--background-primary);
 	padding-top: 10px;
 }
