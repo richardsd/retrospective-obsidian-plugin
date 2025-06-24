@@ -55,7 +55,7 @@ jest.mock(
 	{ virtual: true }
 );
 
-const { SummarizationFailedModal } = require('../summarization-failed-modal');
+const { SummarizationFailedModal } = require('../src/modals/SummarizationFailedModal');
 
 describe('SummarizationFailedModal', () => {
 	it('triggers callbacks when buttons are clicked', () => {

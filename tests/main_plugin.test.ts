@@ -19,7 +19,7 @@ interface MockModalInstance {
 	open: jest.Mock;
 }
 
-jest.mock('../summarization-failed-modal', () => {
+jest.mock('../src/modals/SummarizationFailedModal', () => {
 	const modalInstances: MockModalInstance[] = [];
 	return {
 		modalInstances,
@@ -39,7 +39,9 @@ jest.mock('../summarization-failed-modal', () => {
 			),
 	};
 });
-const { modalInstances } = jest.requireMock('../summarization-failed-modal') as { modalInstances: MockModalInstance[] };
+const { modalInstances } = jest.requireMock('../src/modals/SummarizationFailedModal') as {
+	modalInstances: MockModalInstance[];
+};
 
 describe('RetrospectivePlugin core features', () => {
 	let app: App;

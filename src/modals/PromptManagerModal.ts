@@ -1,9 +1,9 @@
 import { App, Modal, Setting } from 'obsidian';
-import RetrospectivePlugin from './main';
-import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
-import { PromptEditorModal } from './prompt-editor-modal';
-import { PromptNameModal } from './prompt-name-modal';
-import { ConfirmModal } from './confirm-modal';
+import RetrospectivePlugin from '../core/RetrospectivePlugin';
+import { DEFAULT_ANALYSIS_PROMPTS } from '../prompts/analysis-prompts';
+import { PromptEditorModal } from './PromptEditorModal';
+import { PromptNameModal } from './PromptNameModal';
+import { ConfirmModal } from './ConfirmModal';
 
 export class PromptManagerModal extends Modal {
 	plugin: RetrospectivePlugin;

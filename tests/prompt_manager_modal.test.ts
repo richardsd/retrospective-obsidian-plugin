@@ -1,6 +1,5 @@
-import { PromptManagerModal } from '../prompt-manager-modal';
+import { PromptManagerModal } from '../src/modals/PromptManagerModal';
 import { App } from 'obsidian';
-import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 
 interface MockConfirm {
 	message: string;
@@ -8,14 +7,7 @@ interface MockConfirm {
 	open: jest.Mock;
 }
 
-interface PluginMock {
-	prompts: Record<string, string>;
-	settings: { customPrompts: Record<string, string> };
-	availableAnalysisTypes: string[];
-	saveSettings: jest.Mock;
-}
-
-jest.mock('../confirm-modal', () => {
+jest.mock('../src/modals/ConfirmModal', () => {
 	const modalInstances: MockConfirm[] = [];
 	return {
 		modalInstances,
@@ -32,14 +24,14 @@ jest.mock('prompts/analysis-prompts', () => ({
 	DEFAULT_ANALYSIS_PROMPTS: { detailed: 'd1', concise: 'c1' },
 }));
 
-const { modalInstances } = jest.requireMock('../confirm-modal') as { modalInstances: MockConfirm[] };
+const { modalInstances } = jest.requireMock('../src/modals/ConfirmModal') as { modalInstances: MockConfirm[] };
 
-const mockedPrompts = DEFAULT_ANALYSIS_PROMPTS;
+import { DEFAULT_ANALYSIS_PROMPTS as mockedPrompts } from 'prompts/analysis-prompts';
 
 describe('PromptManagerModal', () => {
 	it('hides reset icon when default prompt is unchanged', () => {
 		const app = new App();
-		const plugin: PluginMock = {
+		const plugin = {
 			prompts: { ...mockedPrompts },
 			settings: { customPrompts: {} },
 			availableAnalysisTypes: Object.keys(mockedPrompts),
@@ -53,7 +45,7 @@ describe('PromptManagerModal', () => {
 
 	it('shows reset icon when default prompt is changed', () => {
 		const app = new App();
-		const plugin: PluginMock = {
+		const plugin = {
 			prompts: { detailed: 'custom', concise: mockedPrompts.concise },
 			settings: { customPrompts: { detailed: 'custom' } },
 			availableAnalysisTypes: Object.keys(mockedPrompts),
@@ -67,7 +59,7 @@ describe('PromptManagerModal', () => {
 
 	it('confirms before resetting prompt', () => {
 		const app = new App();
-		const plugin: PluginMock = {
+		const plugin = {
 			prompts: { detailed: 'custom', concise: mockedPrompts.concise },
 			settings: { customPrompts: { detailed: 'custom' } },
 			availableAnalysisTypes: Object.keys(mockedPrompts),

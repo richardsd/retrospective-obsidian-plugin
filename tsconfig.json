@@ -12,7 +12,10 @@
 		"importHelpers": true,
 		"isolatedModules": true,
 		"strictNullChecks": true,
-		"lib": ["DOM", "ES5", "ES6", "ES7"]
+		"lib": ["DOM", "ES5", "ES6", "ES7"],
+		"paths": {
+			"prompts/*": ["src/prompts/*"]
+		}
 	},
 	"include": ["**/*.ts"],
 	"exclude": ["tests"]
