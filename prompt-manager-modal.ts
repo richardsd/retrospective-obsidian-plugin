@@ -28,12 +28,14 @@ export class PromptManagerModal extends Modal {
 			);
 
 			if (DEFAULT_ANALYSIS_PROMPTS[type]) {
-				setting.addExtraButton(btn =>
-					btn
-						.setIcon('rotate-ccw')
-						.setTooltip('Reset to default')
-						.onClick(() => this.resetPrompt(type))
-				);
+				if (this.plugin.prompts[type] !== DEFAULT_ANALYSIS_PROMPTS[type]) {
+					setting.addExtraButton(btn =>
+						btn
+							.setIcon('rotate-ccw')
+							.setTooltip('Reset to default')
+							.onClick(() => this.resetPrompt(type))
+					);
+				}
 			} else {
 				setting.addExtraButton(btn =>
 					btn
@@ -67,6 +69,7 @@ export class PromptManagerModal extends Modal {
 					this.plugin.settings.customPrompts[type] = value;
 				}
 				await this.plugin.saveSettings();
+				this.onOpen();
 			}
 		).open();
 	}
@@ -132,6 +135,7 @@ export class PromptManagerModal extends Modal {
 		this.plugin.prompts[type] = DEFAULT_ANALYSIS_PROMPTS[type];
 		delete this.plugin.settings.customPrompts[type];
 		this.plugin.saveSettings();
+		this.onOpen();
 	}
 
 	deletePrompt(type: string) {
