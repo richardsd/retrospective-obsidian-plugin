@@ -43,7 +43,7 @@
 
 /* Prompt editor layout */
 .prompt-editor-modal {
-	width: 800px;
+	width: 1000px;
 	height: 80vh;
 	max-height: 80vh;
 	display: flex;
