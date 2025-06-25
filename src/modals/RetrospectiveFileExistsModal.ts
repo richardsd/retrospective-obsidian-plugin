@@ -1,13 +1,16 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 
+/** Asks the user how to proceed when the summary file already exists. */
 export class RetrospectiveFileExistsModal extends Modal {
 	onChoose: (action: 'append' | 'overwrite' | 'cancel') => void;
 
+	/** Create a modal asking how to handle an existing summary file. */
 	constructor(app: App, onChoose: (action: 'append' | 'overwrite' | 'cancel') => void) {
 		super(app);
 		this.onChoose = onChoose;
 	}
 
+	/** Populate modal contents with options for the user. */
 	display() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -39,10 +42,12 @@ export class RetrospectiveFileExistsModal extends Modal {
 		});
 	}
 
+	/** When opened simply render the display contents. */
 	onOpen() {
 		this.display();
 	}
 
+	/** Clear all created elements when closing. */
 	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();

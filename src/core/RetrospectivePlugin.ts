@@ -9,6 +9,9 @@ import { FileManager } from '../utils/FileManager';
 import { ModelService } from '../api/ModelService';
 import { SummaryService } from '../api/SummaryService';
 import { RetrospectivePluginSettings, DEFAULT_SETTINGS } from './settings';
+/**
+ * Main plugin class responsible for generating retrospective summaries from daily notes. Handles ribbon commands, context menu actions and all API interactions.
+ */
 
 export default class RetrospectivePlugin extends Plugin {
 	settings: RetrospectivePluginSettings;
@@ -266,6 +269,9 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
+        /**
+         * Stream summary content from the API and write it to the summary file.
+         */
 
 	private async generateSummary(
 		summarizeFilePath: string,
@@ -352,6 +358,9 @@ export default class RetrospectivePlugin extends Plugin {
 			this.appendToExistingFile = false;
 		}
 	}
+        /**
+         * Helper that forwards the summarisation request to SummaryService.
+         */
 
 	private async fetchSummary(
 		contentByNote: { file: TFile; content: string }[],

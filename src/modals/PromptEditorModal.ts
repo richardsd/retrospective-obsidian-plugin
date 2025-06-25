@@ -2,6 +2,7 @@ import { App, Modal, ButtonComponent } from 'obsidian';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 
+/** Modal containing a CodeMirror editor for editing prompt text. */
 export class PromptEditorModal extends Modal {
 	prompt: string;
 	defaultPrompt: string;
@@ -9,6 +10,7 @@ export class PromptEditorModal extends Modal {
 	editor: EditorView | null = null;
 	title: string;
 
+	/** Initialise the editor modal with the prompt text to edit. */
 	constructor(app: App, title: string, prompt: string, defaultPrompt: string, onSave: (value: string) => void) {
 		super(app);
 		this.prompt = prompt;
@@ -17,6 +19,7 @@ export class PromptEditorModal extends Modal {
 		this.title = title;
 	}
 
+	/** Set up the CodeMirror instance and action buttons. */
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -49,6 +52,7 @@ export class PromptEditorModal extends Modal {
 		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
 	}
 
+	/** Tear down CodeMirror and clean up DOM elements. */
 	onClose() {
 		this.contentEl.empty();
 		if (this.editor) {

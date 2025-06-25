@@ -1,11 +1,16 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 
+/** Modal shown when a summarisation request fails. */
 export class SummarizationFailedModal extends Modal {
 	message: string;
 	onRetry: () => void;
 	onEditApiKey: () => void;
 	onCancel: () => void;
 
+	/**
+	 * @param onRetry - Callback when user wants to try again
+	 * @param onEditApiKey - Callback for editing API credentials
+	 */
 	constructor(app: App, message: string, onRetry: () => void, onEditApiKey: () => void, onCancel: () => void) {
 		super(app);
 		this.message = message;
@@ -14,6 +19,7 @@ export class SummarizationFailedModal extends Modal {
 		this.onCancel = onCancel;
 	}
 
+	/** Build modal content with error and action buttons. */
 	display() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -39,10 +45,12 @@ export class SummarizationFailedModal extends Modal {
 		});
 	}
 
+	/** Lazily create the UI when the modal opens. */
 	onOpen() {
 		this.display();
 	}
 
+	/** Remove DOM elements when the modal is closed. */
 	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();
