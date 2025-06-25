@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, TFolder } from 'obsidian';
+import { App, Plugin, PluginSettingTab, Setting, TFile, Notice, TFolder, setIcon } from 'obsidian';
 import { SummarizationFailedModal } from '../modals/SummarizationFailedModal';
 import pLimit from 'p-limit';
 import { DEFAULT_ANALYSIS_PROMPTS } from '../prompts/analysis-prompts';
@@ -44,6 +44,7 @@ export default class RetrospectivePlugin extends Plugin {
 		if (this.button) {
 			this.toggleButtonState(this.button, true);
 			this.button.setAttribute('aria-label', 'Click to cancel the current request');
+			setIcon(this.button, 'x');
 			this.button.classList.add('in-progress');
 		}
 	}
@@ -269,9 +270,9 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
-        /**
-         * Stream summary content from the API and write it to the summary file.
-         */
+	/**
+	 * Stream summary content from the API and write it to the summary file.
+	 */
 
 	private async generateSummary(
 		summarizeFilePath: string,
@@ -358,9 +359,9 @@ export default class RetrospectivePlugin extends Plugin {
 			this.appendToExistingFile = false;
 		}
 	}
-        /**
-         * Helper that forwards the summarisation request to SummaryService.
-         */
+	/**
+	 * Helper that forwards the summarisation request to SummaryService.
+	 */
 
 	private async fetchSummary(
 		contentByNote: { file: TFile; content: string }[],
@@ -394,6 +395,7 @@ export default class RetrospectivePlugin extends Plugin {
 		this.controller = null;
 
 		this.toggleButtonState(this.button, false);
+		setIcon(this.button, 'book');
 		this.button.setAttribute('aria-label', 'Generate Sprint Retrospective Summary');
 		this.button.classList.remove('in-progress');
 	}

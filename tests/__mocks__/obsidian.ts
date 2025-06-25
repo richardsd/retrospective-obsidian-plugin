@@ -276,3 +276,7 @@ export class Setting {
 		return this;
 	}
 }
+
+export function setIcon(parent: HTMLElement, icon: string) {
+	parent.setAttribute('data-icon', icon);
+}
