@@ -134,9 +134,11 @@ export class PromptManagerModal extends Modal {
 		const handleKeydown = (evt: KeyboardEvent) => {
 			if (evt.key === 'Enter') {
 				evt.preventDefault();
+				evt.stopPropagation();
 				save();
 			} else if (evt.key === 'Escape') {
 				evt.preventDefault();
+				evt.stopPropagation();
 				cleanup();
 				this.onOpen();
 			}

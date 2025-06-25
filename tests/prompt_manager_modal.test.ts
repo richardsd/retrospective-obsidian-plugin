@@ -176,7 +176,11 @@ describe('PromptManagerModal', () => {
 		modal.renamePrompt('old', setting);
 		const input = nameEl.querySelector('input') as HTMLInputElement;
 		input.value = 'new';
-		fireEvent.keyDown(input, { key: 'Escape' });
+		const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		const stopSpy = jest.spyOn(event, 'stopPropagation');
+		input.dispatchEvent(event);
+		expect(stopSpy).toHaveBeenCalled();
+		expect(event.defaultPrevented).toBe(true);
 		expect(plugin.prompts.old).toBe('text');
 		expect(plugin.prompts.new).toBeUndefined();
 	});
