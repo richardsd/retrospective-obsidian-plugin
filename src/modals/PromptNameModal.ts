@@ -22,7 +22,7 @@ export class PromptNameModal extends Modal {
 			value: this.name,
 		});
 		const toolbar = contentEl.createDiv({ cls: 'button-container' });
-		new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
+		const saveButton = new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
 			const value = input.value.trim();
 			if (value) {
 				this.onSubmit(value);
@@ -30,6 +30,9 @@ export class PromptNameModal extends Modal {
 			}
 		});
 		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
+
+		// Focus the first button when the modal opens
+		saveButton.buttonEl.focus();
 	}
 
 	/** Clear modal contents when closed. */

@@ -29,7 +29,7 @@ export class SummarizationFailedModal extends Modal {
 
 		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
 
-		new ButtonComponent(buttonContainer).setButtonText('Retry').onClick(() => {
+		const retryButton = new ButtonComponent(buttonContainer).setButtonText('Retry').onClick(() => {
 			this.onRetry();
 			this.close();
 		});
@@ -43,6 +43,9 @@ export class SummarizationFailedModal extends Modal {
 			this.onCancel();
 			this.close();
 		});
+
+		// Focus the first button when the modal opens
+		retryButton.buttonEl.focus();
 	}
 
 	/** Lazily create the UI when the modal opens. */

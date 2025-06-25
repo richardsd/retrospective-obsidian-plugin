@@ -44,8 +44,10 @@ export class Modal {
 
 export class ButtonComponent {
 	el: HTMLButtonElement;
+	buttonEl: HTMLButtonElement;
 	constructor(container: HTMLElement) {
 		this.el = document.createElement('button');
+		this.buttonEl = this.el;
 		container.appendChild(this.el);
 	}
 	setButtonText(text: string) {

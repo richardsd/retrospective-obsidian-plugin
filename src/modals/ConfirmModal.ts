@@ -18,11 +18,14 @@ export class ConfirmModal extends Modal {
 		contentEl.empty();
 		contentEl.createEl('p', { text: this.message });
 		const buttons = contentEl.createDiv({ cls: 'button-container' });
-		new ButtonComponent(buttons).setButtonText('Yes').onClick(() => {
+		const yesButton = new ButtonComponent(buttons).setButtonText('Yes').onClick(() => {
 			this.onYes();
 			this.close();
 		});
 		new ButtonComponent(buttons).setButtonText('No').onClick(() => this.close());
+
+		// Focus the first button when the modal opens
+		yesButton.buttonEl.focus();
 	}
 
 	/** Remove modal contents when closing. */

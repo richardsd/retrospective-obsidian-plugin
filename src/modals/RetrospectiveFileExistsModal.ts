@@ -26,7 +26,7 @@ export class RetrospectiveFileExistsModal extends Modal {
 			cls: 'button-container',
 		});
 
-		new ButtonComponent(buttonContainer).setButtonText('Append').onClick(() => {
+		const appendButton = new ButtonComponent(buttonContainer).setButtonText('Append').onClick(() => {
 			this.onChoose('append');
 			this.close();
 		});
@@ -40,6 +40,9 @@ export class RetrospectiveFileExistsModal extends Modal {
 			this.onChoose('cancel');
 			this.close();
 		});
+
+		// Focus the first button when the modal opens
+		appendButton.buttonEl.focus();
 	}
 
 	/** When opened simply render the display contents. */

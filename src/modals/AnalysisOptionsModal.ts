@@ -80,7 +80,7 @@ export class AnalysisOptionsModal extends Modal {
 
 		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
-		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
+		const confirmButton = new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
 			const filename = this.alwaysUseDefaultFilename
 				? this.defaultFilename
 				: input?.value.trim() || this.defaultFilename;
@@ -92,6 +92,9 @@ export class AnalysisOptionsModal extends Modal {
 			this.onSubmit(null, this.defaultFilename, typeSelect.value);
 			this.close();
 		});
+
+		// Focus the first button when the modal opens
+		confirmButton.buttonEl.focus();
 	}
 
 	/** Called automatically when the modal is opened. */

@@ -37,7 +37,7 @@ export class PromptEditorModal extends Modal {
 		this.editor = new EditorView({ state, parent: editorContainer });
 
 		const toolbar = contentEl.createDiv({ cls: 'prompt-editor-toolbar button-container' });
-		new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
+		const saveButton = new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
 			const value = this.editor?.state.doc.toString() || '';
 			this.onSave(value);
 			this.close();
@@ -50,6 +50,9 @@ export class PromptEditorModal extends Modal {
 			}
 		});
 		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
+
+		// Focus the first button when the modal opens
+		saveButton.buttonEl.focus();
 	}
 
 	/** Tear down CodeMirror and clean up DOM elements. */

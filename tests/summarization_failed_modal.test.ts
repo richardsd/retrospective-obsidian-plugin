@@ -34,8 +34,10 @@ jest.mock(
 		class ButtonComponent {
 			text: string = '';
 			callback: () => void = () => {};
+			buttonEl: HTMLElement;
 			constructor() {
 				buttonInstances.push(this);
+				this.buttonEl = { focus: jest.fn() } as unknown as HTMLElement;
 			}
 			setButtonText(t: string) {
 				this.text = t;
