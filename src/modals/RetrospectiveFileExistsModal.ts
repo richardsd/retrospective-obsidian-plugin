@@ -31,10 +31,13 @@ export class RetrospectiveFileExistsModal extends Modal {
 			this.close();
 		});
 
-		new ButtonComponent(buttonContainer).setButtonText('Overwrite').onClick(() => {
-			this.onChoose('overwrite');
-			this.close();
-		});
+		new ButtonComponent(buttonContainer)
+			.setButtonText('Overwrite')
+			.onClick(() => {
+				this.onChoose('overwrite');
+				this.close();
+			})
+			.buttonEl.addClass('mod-danger');
 
 		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
 			this.onChoose('cancel');

@@ -46,12 +46,12 @@ export class PromptManagerModal extends Modal {
 						.setTooltip('Rename prompt')
 						.onClick(() => this.renamePrompt(type, setting))
 				);
-				setting.addExtraButton(btn =>
-					btn
-						.setIcon('trash')
+				setting.addExtraButton(btn => {
+					btn.setIcon('trash')
 						.setTooltip('Delete prompt')
-						.onClick(() => this.deletePrompt(type))
-				);
+						.onClick(() => this.deletePrompt(type));
+					btn.buttonEl.addClass('mod-danger');
+				});
 			}
 		});
 
