@@ -1,12 +1,25 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars */
+export class Scope {
+	handlers: Record<string, (evt: KeyboardEvent) => unknown> = {};
+	register(_mods: unknown[] | null, key: string | null, func: (evt: KeyboardEvent) => unknown) {
+		if (key) this.handlers[key] = func;
+		return { key };
+	}
+	unregister(handler: { key: string | null }) {
+		if (handler.key) delete this.handlers[handler.key];
+	}
+}
+
 export class Modal {
 	app: any;
 	contentEl: HTMLElement;
 	modalEl: HTMLElement;
+	scope: Scope;
 	constructor(app: any) {
 		this.app = app;
 		this.contentEl = document.createElement('div');
 		this.modalEl = document.createElement('div');
+		this.scope = new Scope();
 	}
 	open() {
 		this.onOpen();
