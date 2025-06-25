@@ -50,7 +50,7 @@ export class PromptManagerModal extends Modal {
 					btn.setIcon('trash')
 						.setTooltip('Delete prompt')
 						.onClick(() => this.deletePrompt(type));
-					btn.buttonEl.addClass('mod-danger');
+					btn.extraSettingsEl.addClass('mod-danger');
 				});
 			}
 		});
