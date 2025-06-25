@@ -46,12 +46,12 @@ export class PromptManagerModal extends Modal {
 						.setTooltip('Rename prompt')
 						.onClick(() => this.renamePrompt(type, setting))
 				);
-				setting.addExtraButton(btn => {
-					btn.setIcon('trash')
+				setting.addExtraButton(btn =>
+					btn
+						.setIcon('trash')
 						.setTooltip('Delete prompt')
-						.onClick(() => this.deletePrompt(type));
-					btn.extraSettingsEl.addClass('mod-danger');
-				});
+						.onClick(() => this.deletePrompt(type))
+				);
 			}
 		});
 
@@ -154,16 +154,21 @@ export class PromptManagerModal extends Modal {
 
 	/** Remove a prompt from the plugin configuration. */
 	deletePrompt(type: string) {
-		new ConfirmModal(this.app, `Delete "${type}" prompt?`, async () => {
-			delete this.plugin.prompts[type];
-			delete this.plugin.settings.customPrompts[type];
-			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
-			if (this.plugin.settings.analysisType === type) {
-				this.plugin.settings.analysisType = this.plugin.availableAnalysisTypes[0] || '';
-			}
-			await this.plugin.saveSettings();
-			this.onOpen();
-		}).open();
+		new ConfirmModal(
+			this.app,
+			`Delete "${type}" prompt?`,
+			async () => {
+				delete this.plugin.prompts[type];
+				delete this.plugin.settings.customPrompts[type];
+				this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+				if (this.plugin.settings.analysisType === type) {
+					this.plugin.settings.analysisType = this.plugin.availableAnalysisTypes[0] || '';
+				}
+				await this.plugin.saveSettings();
+				this.onOpen();
+			},
+			'mod-danger'
+		).open();
 	}
 
 	/** Clean up DOM elements and classes when closing the modal. */
