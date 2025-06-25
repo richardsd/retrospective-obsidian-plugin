@@ -89,3 +89,10 @@
 .retrospective-filename-input {
 	width: 180px;
 }
+
+/* Styling for dangerous actions */
+button.mod-danger {
+	background-color: var(--color-red);
+	border-color: var(--color-red);
+	color: var(--text-on-accent);
+}
