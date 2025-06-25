@@ -1,6 +1,10 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 import { FolderSuggest } from '../ui/FolderSuggest';
 
+/**
+ * Presents options for selecting the analysis folder, file name and prompt
+ * type. The user's choices are returned via the onSubmit callback.
+ */
 export class AnalysisOptionsModal extends Modal {
 	onSubmit: (folder: string | null, filename: string, analysisType: string) => void;
 	defaultFolder?: string;
@@ -9,6 +13,10 @@ export class AnalysisOptionsModal extends Modal {
 	analysisType: string;
 	analysisTypes: string[];
 
+	/**
+	 * Creates a new modal allowing the user to configure where the analysis
+	 * summary should be written and which prompt to use.
+	 */
 	constructor(
 		app: App,
 		defaultFolder: string | undefined,
@@ -27,6 +35,7 @@ export class AnalysisOptionsModal extends Modal {
 		this.analysisTypes = analysisTypes;
 	}
 
+	/** Populate the modal UI with all input fields and buttons. */
 	display() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -85,10 +94,12 @@ export class AnalysisOptionsModal extends Modal {
 		});
 	}
 
+	/** Called automatically when the modal is opened. */
 	onOpen() {
 		this.display();
 	}
 
+	/** Clean up DOM elements when the modal is closed. */
 	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();

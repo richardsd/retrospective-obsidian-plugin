@@ -1,15 +1,18 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 
+/** Simple yes/no confirmation dialog. */
 export class ConfirmModal extends Modal {
 	message: string;
 	onYes: () => void;
 
+	/** Create a new confirmation modal with the provided message. */
 	constructor(app: App, message: string, onYes: () => void) {
 		super(app);
 		this.message = message;
 		this.onYes = onYes;
 	}
 
+	/** Render buttons and message when the modal is shown. */
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -22,6 +25,7 @@ export class ConfirmModal extends Modal {
 		new ButtonComponent(buttons).setButtonText('No').onClick(() => this.close());
 	}
 
+	/** Remove modal contents when closing. */
 	onClose() {
 		this.contentEl.empty();
 	}

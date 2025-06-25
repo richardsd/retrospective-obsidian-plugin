@@ -1,15 +1,18 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 
+/** Simple modal for capturing a name for a new or existing prompt. */
 export class PromptNameModal extends Modal {
 	name: string;
 	onSubmit: (name: string) => void;
 
+	/** Create a modal that prompts for a name. */
 	constructor(app: App, initialName: string, onSubmit: (name: string) => void) {
 		super(app);
 		this.name = initialName;
 		this.onSubmit = onSubmit;
 	}
 
+	/** Render the name input and action buttons. */
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -29,6 +32,7 @@ export class PromptNameModal extends Modal {
 		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
 	}
 
+	/** Clear modal contents when closed. */
 	onClose() {
 		this.contentEl.empty();
 	}

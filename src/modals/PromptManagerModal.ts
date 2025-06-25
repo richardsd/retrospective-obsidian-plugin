@@ -5,14 +5,17 @@ import { PromptEditorModal } from './PromptEditorModal';
 import { PromptNameModal } from './PromptNameModal';
 import { ConfirmModal } from './ConfirmModal';
 
+/** Modal used to add, rename, edit or delete analysis prompts. */
 export class PromptManagerModal extends Modal {
 	plugin: RetrospectivePlugin;
 
+	/** Instantiate the modal attached to the given plugin instance. */
 	constructor(app: App, plugin: RetrospectivePlugin) {
 		super(app);
 		this.plugin = plugin;
 	}
 
+	/** Rebuild the prompt list whenever the modal is opened. */
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
@@ -55,6 +58,7 @@ export class PromptManagerModal extends Modal {
 		new Setting(contentEl).addButton(btn => btn.setButtonText('Add Prompt').onClick(() => this.addPrompt()));
 	}
 
+	/** Launch a PromptEditorModal for the specified prompt type. */
 	openEditor(type: string) {
 		new PromptEditorModal(
 			this.app,
@@ -74,6 +78,7 @@ export class PromptManagerModal extends Modal {
 		).open();
 	}
 
+	/** Create a brand new prompt and immediately open the editor for it. */
 	addPrompt() {
 		new PromptNameModal(this.app, '', async name => {
 			if (this.plugin.prompts[name]) return;
@@ -86,6 +91,12 @@ export class PromptManagerModal extends Modal {
 		}).open();
 	}
 
+	/**
+	 * Replace the given prompt name with a new one.
+	 *
+	 * @param oldName - Existing prompt identifier
+	 * @param setting - Setting element housing the rename UI
+	 */
 	renamePrompt(oldName: string, setting: Setting) {
 		const { nameEl, controlEl } = setting;
 		nameEl.empty();
@@ -131,6 +142,7 @@ export class PromptManagerModal extends Modal {
 		input.focus();
 	}
 
+	/** Restore a prompt to its default value. */
 	resetPrompt(type: string) {
 		new ConfirmModal(this.app, `Reset "${type}" prompt? This will discard current changes.`, async () => {
 			this.plugin.prompts[type] = DEFAULT_ANALYSIS_PROMPTS[type];
@@ -140,6 +152,7 @@ export class PromptManagerModal extends Modal {
 		}).open();
 	}
 
+	/** Remove a prompt from the plugin configuration. */
 	deletePrompt(type: string) {
 		new ConfirmModal(this.app, `Delete "${type}" prompt?`, async () => {
 			delete this.plugin.prompts[type];
@@ -153,6 +166,7 @@ export class PromptManagerModal extends Modal {
 		}).open();
 	}
 
+	/** Clean up DOM elements and classes when closing the modal. */
 	onClose() {
 		this.contentEl.empty();
 		this.modalEl.removeClass('prompt-manager-modal');
