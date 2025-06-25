@@ -106,37 +106,60 @@ export class PromptManagerModal extends Modal {
 		});
 		controlEl.empty();
 
+		const save = async () => {
+			const newName = input.value.trim();
+			if (!newName || newName === oldName || this.plugin.prompts[newName]) {
+				cleanup();
+				this.onOpen();
+				return;
+			}
+
+			const content = this.plugin.prompts[oldName];
+			delete this.plugin.prompts[oldName];
+			this.plugin.prompts[newName] = content;
+			if (this.plugin.settings.customPrompts[oldName] !== undefined) {
+				this.plugin.settings.customPrompts[newName] = this.plugin.settings.customPrompts[oldName];
+				delete this.plugin.settings.customPrompts[oldName];
+			}
+			if (this.plugin.settings.analysisType === oldName) {
+				this.plugin.settings.analysisType = newName;
+			}
+			this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
+			await this.plugin.saveSettings();
+			cleanup();
+			this.onOpen();
+		};
+
+		const cleanup = () => input.removeEventListener('keydown', handleKeydown);
+		const handleKeydown = (evt: KeyboardEvent) => {
+			if (evt.key === 'Enter') {
+				evt.preventDefault();
+				save();
+			} else if (evt.key === 'Escape') {
+				evt.preventDefault();
+				cleanup();
+				this.onOpen();
+			}
+		};
+
+		input.addEventListener('keydown', handleKeydown);
+
 		setting.addExtraButton(btn =>
 			btn
 				.setIcon('check')
 				.setTooltip('Save name')
 				.onClick(async () => {
-					const newName = input.value.trim();
-					if (!newName || newName === oldName || this.plugin.prompts[newName]) {
-						this.onOpen();
-						return;
-					}
-
-					const content = this.plugin.prompts[oldName];
-					delete this.plugin.prompts[oldName];
-					this.plugin.prompts[newName] = content;
-					if (this.plugin.settings.customPrompts[oldName] !== undefined) {
-						this.plugin.settings.customPrompts[newName] = this.plugin.settings.customPrompts[oldName];
-						delete this.plugin.settings.customPrompts[oldName];
-					}
-					if (this.plugin.settings.analysisType === oldName) {
-						this.plugin.settings.analysisType = newName;
-					}
-					this.plugin.availableAnalysisTypes = Object.keys(this.plugin.prompts);
-					await this.plugin.saveSettings();
-					this.onOpen();
+					await save();
 				})
 		);
 		setting.addExtraButton(btn =>
 			btn
 				.setIcon('x')
 				.setTooltip('Cancel')
-				.onClick(() => this.onOpen())
+				.onClick(() => {
+					cleanup();
+					this.onOpen();
+				})
 		);
 
 		input.focus();
