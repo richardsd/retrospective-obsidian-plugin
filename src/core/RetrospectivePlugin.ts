@@ -269,9 +269,9 @@ export default class RetrospectivePlugin extends Plugin {
 		}
 		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
-        /**
-         * Stream summary content from the API and write it to the summary file.
-         */
+	/**
+	 * Stream summary content from the API and write it to the summary file.
+	 */
 
 	private async generateSummary(
 		summarizeFilePath: string,
@@ -358,9 +358,9 @@ export default class RetrospectivePlugin extends Plugin {
 			this.appendToExistingFile = false;
 		}
 	}
-        /**
-         * Helper that forwards the summarisation request to SummaryService.
-         */
+	/**
+	 * Helper that forwards the summarisation request to SummaryService.
+	 */
 
 	private async fetchSummary(
 		contentByNote: { file: TFile; content: string }[],
@@ -584,9 +584,12 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 			.setName('Manage Analysis Prompts')
 			.setDesc('Edit or reset any analysis prompt.')
 			.addButton(button =>
-				button.setButtonText('Open').onClick(() => {
-					new PromptManagerModal(this.app, this.plugin).open();
-				})
+				button
+					.setButtonText('Open')
+					.setCta()
+					.onClick(() => {
+						new PromptManagerModal(this.app, this.plugin).open();
+					})
 			);
 	}
 }

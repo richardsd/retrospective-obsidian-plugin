@@ -37,11 +37,14 @@ export class PromptEditorModal extends Modal {
 		this.editor = new EditorView({ state, parent: editorContainer });
 
 		const toolbar = contentEl.createDiv({ cls: 'prompt-editor-toolbar button-container' });
-		new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
-			const value = this.editor?.state.doc.toString() || '';
-			this.onSave(value);
-			this.close();
-		});
+		new ButtonComponent(toolbar)
+			.setButtonText('Save')
+			.setCta()
+			.onClick(() => {
+				const value = this.editor?.state.doc.toString() || '';
+				this.onSave(value);
+				this.close();
+			});
 		new ButtonComponent(toolbar).setButtonText('Reset').onClick(() => {
 			if (this.editor) {
 				this.editor.dispatch({

@@ -41,6 +41,9 @@ jest.mock(
 				this.text = t;
 				return this;
 			}
+			setCta() {
+				return this;
+			}
 			onClick(cb: () => void) {
 				this.callback = cb;
 				return this;

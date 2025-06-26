@@ -44,12 +44,18 @@ export class Modal {
 
 export class ButtonComponent {
 	el: HTMLButtonElement;
+	buttonEl: HTMLButtonElement;
 	constructor(container: HTMLElement) {
 		this.el = document.createElement('button');
+		this.buttonEl = this.el;
 		container.appendChild(this.el);
 	}
 	setButtonText(text: string) {
 		this.el.textContent = text;
+		return this;
+	}
+	setCta() {
+		this.el.classList.add('mod-cta');
 		return this;
 	}
 	onClick(callback: () => void) {
@@ -245,6 +251,10 @@ export class Setting {
 		cb({
 			setButtonText(text: string) {
 				button.textContent = text;
+				return this;
+			},
+			setCta() {
+				button.classList.add('mod-cta');
 				return this;
 			},
 			onClick(fn: () => void) {

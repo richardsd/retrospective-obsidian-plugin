@@ -96,3 +96,10 @@ button.mod-danger {
 	border-color: var(--color-red);
 	color: var(--text-on-accent);
 }
+
+/* Styling for primary actions */
+button.mod-cta {
+	background-color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
