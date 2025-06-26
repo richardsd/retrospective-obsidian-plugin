@@ -26,10 +26,13 @@ export class RetrospectiveFileExistsModal extends Modal {
 			cls: 'button-container',
 		});
 
-		new ButtonComponent(buttonContainer).setButtonText('Append').onClick(() => {
-			this.onChoose('append');
-			this.close();
-		});
+		new ButtonComponent(buttonContainer)
+			.setButtonText('Append')
+			.setCta()
+			.onClick(() => {
+				this.onChoose('append');
+				this.close();
+			});
 
 		new ButtonComponent(buttonContainer)
 			.setButtonText('Overwrite')

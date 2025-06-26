@@ -55,7 +55,12 @@ export class PromptManagerModal extends Modal {
 			}
 		});
 
-		new Setting(contentEl).addButton(btn => btn.setButtonText('Add Prompt').onClick(() => this.addPrompt()));
+		new Setting(contentEl).addButton(btn =>
+			btn
+				.setButtonText('Add Prompt')
+				.setCta()
+				.onClick(() => this.addPrompt())
+		);
 	}
 
 	/** Launch a PromptEditorModal for the specified prompt type. */
@@ -131,6 +136,7 @@ export class PromptManagerModal extends Modal {
 					await this.plugin.saveSettings();
 					this.onOpen();
 				})
+				.buttonEl.addClass('mod-cta')
 		);
 		setting.addExtraButton(btn =>
 			btn

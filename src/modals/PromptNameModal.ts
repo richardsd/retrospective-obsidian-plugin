@@ -22,13 +22,16 @@ export class PromptNameModal extends Modal {
 			value: this.name,
 		});
 		const toolbar = contentEl.createDiv({ cls: 'button-container' });
-		new ButtonComponent(toolbar).setButtonText('Save').onClick(() => {
-			const value = input.value.trim();
-			if (value) {
-				this.onSubmit(value);
-				this.close();
-			}
-		});
+		new ButtonComponent(toolbar)
+			.setButtonText('Save')
+			.setCta()
+			.onClick(() => {
+				const value = input.value.trim();
+				if (value) {
+					this.onSubmit(value);
+					this.close();
+				}
+			});
 		new ButtonComponent(toolbar).setButtonText('Cancel').onClick(() => this.close());
 	}
 

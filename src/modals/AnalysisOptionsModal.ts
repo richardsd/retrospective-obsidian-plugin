@@ -80,13 +80,16 @@ export class AnalysisOptionsModal extends Modal {
 
 		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
-		new ButtonComponent(buttonContainer).setButtonText('Confirm').onClick(() => {
-			const filename = this.alwaysUseDefaultFilename
-				? this.defaultFilename
-				: input?.value.trim() || this.defaultFilename;
-			this.onSubmit(folderInput.value, filename, typeSelect.value);
-			this.close();
-		});
+		new ButtonComponent(buttonContainer)
+			.setButtonText('Confirm')
+			.setCta()
+			.onClick(() => {
+				const filename = this.alwaysUseDefaultFilename
+					? this.defaultFilename
+					: input?.value.trim() || this.defaultFilename;
+				this.onSubmit(folderInput.value, filename, typeSelect.value);
+				this.close();
+			});
 
 		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
 			this.onSubmit(null, this.defaultFilename, typeSelect.value);
