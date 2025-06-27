@@ -37,6 +37,9 @@
 	align-items: center;
 	gap: 6px;
 	margin-top: 4px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	margin-bottom: 4px;
 }
 
 .note-entry {
