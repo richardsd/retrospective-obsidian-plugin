@@ -3,6 +3,7 @@
 	display: flex;
 	margin-top: 12px;
 	gap: 10px;
+	justify-content: flex-end;
 }
 
 /* Layout for analysis options modal */
