@@ -1,5 +1,5 @@
 import { AnalysisOptionsModal } from '../main';
-import { App, TFolder } from 'obsidian';
+import { App, TFolder, TFile } from 'obsidian';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('obsidian');
@@ -10,20 +10,30 @@ jest.mock('prompts/analysis-prompts', () => ({
 }));
 
 describe('AnalysisOptionsModal', () => {
-	it('calls onSubmit with folder and filename on confirm', async () => {
+	it('calls onSubmit with selected notes on confirm', async () => {
 		const app = new App();
-		app.vault.getAllLoadedFiles = () => [new TFolder('folder1'), new TFolder('folder2')];
+		const folder = new TFolder('folder1');
+		const note1 = new TFile('folder1/n1.md');
+		const note2 = new TFile('folder1/n2.md');
+		folder.children.push(note1, note2);
+		(app.vault.files as any)['folder1'] = folder;
+		(app.vault.files as any)['folder1/n1.md'] = note1;
+		(app.vault.files as any)['folder1/n2.md'] = note2;
 		const onSubmit = jest.fn();
 		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
 		modal.open();
 
-		const folderInput = modal.contentEl.querySelector('input.folder-input') as HTMLInputElement;
-		folderInput.value = 'folder2';
+		const summary = modal.contentEl.querySelector('details > summary') as HTMLElement;
+		await userEvent.click(summary);
+		const checkboxes = modal.contentEl.querySelectorAll('.note-entry input[type="checkbox"]');
+		const cb0 = checkboxes[0] as HTMLInputElement;
+		cb0.checked = false;
+		cb0.dispatchEvent(new Event('change'));
 
 		const confirmButton = modal.contentEl.querySelector('button')!;
 		await userEvent.click(confirmButton);
 
-		expect(onSubmit).toHaveBeenCalledWith('folder2', 'summary.md', 'detailed');
+		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detailed', ['n2.md']);
 	});
 
 	it('calls onSubmit with null on cancel', async () => {
@@ -37,6 +47,18 @@ describe('AnalysisOptionsModal', () => {
 		const cancelButton = buttons[1];
 		await userEvent.click(cancelButton);
 
-		expect(onSubmit).toHaveBeenCalledWith(null, 'summary.md', 'detailed');
+		expect(onSubmit).toHaveBeenCalledWith(null, 'summary.md', 'detailed', []);
+	});
+
+	it('notes list is collapsed by default', () => {
+		const app = new App();
+		const folder = new TFolder('folder1');
+		(app.vault.files as any)['folder1'] = folder;
+		const onSubmit = jest.fn();
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
+		modal.open();
+
+		const details = modal.contentEl.querySelector('details');
+		expect(details?.hasAttribute('open')).toBe(false);
 	});
 });

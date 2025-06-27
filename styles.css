@@ -18,6 +18,26 @@
 	gap: 4px;
 }
 
+/* Collapsible notes list */
+.notes-section {
+	margin-top: 8px;
+}
+
+.notes-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 180px;
+	overflow-y: auto;
+	margin-top: 4px;
+}
+
+.note-entry {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
 /* Spinner Overlay */
 .spinner {
 	position: absolute;
