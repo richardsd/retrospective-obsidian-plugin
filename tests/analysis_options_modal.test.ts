@@ -61,4 +61,42 @@ describe('AnalysisOptionsModal', () => {
 		const details = modal.contentEl.querySelector('details');
 		expect(details?.hasAttribute('open')).toBe(false);
 	});
+
+	it('select/unselect all toggles every note', async () => {
+		const app = new App();
+		const folder = new TFolder('folder1');
+		const note1 = new TFile('folder1/n1.md');
+		const note2 = new TFile('folder1/n2.md');
+		folder.children.push(note1, note2);
+		(app.vault.files as any)['folder1'] = folder;
+		(app.vault.files as any)['folder1/n1.md'] = note1;
+		(app.vault.files as any)['folder1/n2.md'] = note2;
+		const onSubmit = jest.fn();
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
+		modal.open();
+
+		const summary = modal.contentEl.querySelector('details > summary') as HTMLElement;
+		await userEvent.click(summary);
+
+		const toggleAll = modal.contentEl.querySelector('.select-all-row input[type="checkbox"]') as HTMLInputElement;
+		toggleAll.checked = false;
+		toggleAll.dispatchEvent(new Event('change'));
+
+		const confirm = modal.contentEl.querySelector('button')!;
+		await userEvent.click(confirm);
+
+		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detailed', []);
+
+		// toggle back to select all
+		modal.display();
+		const summary2 = modal.contentEl.querySelector('details > summary') as HTMLElement;
+		await userEvent.click(summary2);
+		const toggleAll2 = modal.contentEl.querySelector('.select-all-row input[type="checkbox"]') as HTMLInputElement;
+		toggleAll2.checked = true;
+		toggleAll2.dispatchEvent(new Event('change'));
+		const confirm2 = modal.contentEl.querySelector('button')!;
+		await userEvent.click(confirm2);
+
+		expect(onSubmit).toHaveBeenLastCalledWith('folder1', 'summary.md', 'detailed', ['n1.md', 'n2.md']);
+	});
 });

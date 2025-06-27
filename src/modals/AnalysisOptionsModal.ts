@@ -83,6 +83,10 @@ export class AnalysisOptionsModal extends Modal {
 
 		const notesDetails = container.createEl('details', { cls: 'notes-section' });
 		notesDetails.createEl('summary', { text: 'Notes to Include' });
+		const selectAllRow = notesDetails.createDiv({ cls: 'select-all-row' });
+		const selectAllCheckbox = selectAllRow.createEl('input', { type: 'checkbox' }) as HTMLInputElement;
+		selectAllCheckbox.checked = true;
+		selectAllRow.createEl('span', { text: 'Select/Unselect All' });
 		const notesContainer = notesDetails.createDiv({ cls: 'notes-list' });
 
 		const renderNotes = () => {
@@ -95,14 +99,26 @@ export class AnalysisOptionsModal extends Modal {
 			this.notes.forEach(note => {
 				const row = notesContainer.createDiv({ cls: 'note-entry' });
 				const checkbox = row.createEl('input', { type: 'checkbox' }) as HTMLInputElement;
+				checkbox.dataset.name = note.name;
 				checkbox.checked = true;
 				this.selectedNotes[note.name] = true;
 				checkbox.addEventListener('change', () => {
 					this.selectedNotes[note.name] = checkbox.checked;
+					selectAllCheckbox.checked = Object.values(this.selectedNotes).every(v => v);
 				});
 				row.createEl('span', { text: note.name });
 			});
+			selectAllCheckbox.checked = Object.values(this.selectedNotes).every(v => v);
 		};
+
+		selectAllCheckbox.addEventListener('change', () => {
+			const checked = selectAllCheckbox.checked;
+			notesContainer.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach(cb => {
+				cb.checked = checked;
+				const name = cb.dataset.name as string;
+				this.selectedNotes[name] = checked;
+			});
+		});
 
 		renderNotes();
 		folderInput.addEventListener('input', renderNotes);
