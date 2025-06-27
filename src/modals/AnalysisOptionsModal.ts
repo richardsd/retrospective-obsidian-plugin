@@ -1,4 +1,4 @@
-import { App, Modal, ButtonComponent } from 'obsidian';
+import { App, Modal, ButtonComponent, TFolder, TFile } from 'obsidian';
 import { FolderSuggest } from '../ui/FolderSuggest';
 
 /**
@@ -6,12 +6,15 @@ import { FolderSuggest } from '../ui/FolderSuggest';
  * type. The user's choices are returned via the onSubmit callback.
  */
 export class AnalysisOptionsModal extends Modal {
-	onSubmit: (folder: string | null, filename: string, analysisType: string) => void;
+	onSubmit: (folder: string | null, filename: string, analysisType: string, selectedNotes: string[]) => void;
 	defaultFolder?: string;
 	defaultFilename: string;
 	alwaysUseDefaultFilename: boolean;
 	analysisType: string;
 	analysisTypes: string[];
+
+	notes: TFile[] = [];
+	selectedNotes: Record<string, boolean> = {};
 
 	/**
 	 * Creates a new modal allowing the user to configure where the analysis
@@ -24,7 +27,7 @@ export class AnalysisOptionsModal extends Modal {
 		alwaysUseDefaultFilename: boolean,
 		analysisType: string,
 		analysisTypes: string[],
-		onSubmit: (folder: string | null, filename: string, analysisType: string) => void
+		onSubmit: (folder: string | null, filename: string, analysisType: string, selectedNotes: string[]) => void
 	) {
 		super(app);
 		this.onSubmit = onSubmit;
@@ -78,6 +81,33 @@ export class AnalysisOptionsModal extends Modal {
 		});
 		typeSelect.value = this.analysisType;
 
+		const notesDetails = container.createEl('details', { cls: 'notes-section' });
+		notesDetails.createEl('summary', { text: 'Notes to Include' });
+		const notesContainer = notesDetails.createDiv({ cls: 'notes-list' });
+
+		const renderNotes = () => {
+			notesContainer.empty();
+			this.notes = this.getNotesInFolder(
+				folderInput.value,
+				this.alwaysUseDefaultFilename ? this.defaultFilename : input?.value.trim() || this.defaultFilename
+			);
+			this.selectedNotes = {};
+			this.notes.forEach(note => {
+				const row = notesContainer.createDiv({ cls: 'note-entry' });
+				const checkbox = row.createEl('input', { type: 'checkbox' }) as HTMLInputElement;
+				checkbox.checked = true;
+				this.selectedNotes[note.name] = true;
+				checkbox.addEventListener('change', () => {
+					this.selectedNotes[note.name] = checkbox.checked;
+				});
+				row.createEl('span', { text: note.name });
+			});
+		};
+
+		renderNotes();
+		folderInput.addEventListener('input', renderNotes);
+		input?.addEventListener('input', renderNotes);
+
 		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
 		new ButtonComponent(buttonContainer)
@@ -87,12 +117,14 @@ export class AnalysisOptionsModal extends Modal {
 				const filename = this.alwaysUseDefaultFilename
 					? this.defaultFilename
 					: input?.value.trim() || this.defaultFilename;
-				this.onSubmit(folderInput.value, filename, typeSelect.value);
+				const selected = Object.keys(this.selectedNotes).filter(k => this.selectedNotes[k]);
+				this.onSubmit(folderInput.value, filename, typeSelect.value, selected);
 				this.close();
 			});
 
 		new ButtonComponent(buttonContainer).setButtonText('Cancel').onClick(() => {
-			this.onSubmit(null, this.defaultFilename, typeSelect.value);
+			const selected = Object.keys(this.selectedNotes).filter(k => this.selectedNotes[k]);
+			this.onSubmit(null, this.defaultFilename, typeSelect.value, selected);
 			this.close();
 		});
 	}
@@ -106,5 +138,13 @@ export class AnalysisOptionsModal extends Modal {
 	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();
+	}
+
+	private getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
+		const folder = this.app.vault.getAbstractFileByPath(folderPath);
+		if (!(folder instanceof TFolder)) {
+			return [];
+		}
+		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
 	}
 }

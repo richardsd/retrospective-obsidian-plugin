@@ -114,21 +114,29 @@ export default class RetrospectivePlugin extends Plugin {
 				this.settings.alwaysUseDefaultFilename,
 				this.settings.analysisType,
 				this.availableAnalysisTypes,
-				(folderPath, filename, analysisType) => {
+				(folderPath, filename, analysisType, notes) => {
 					if (folderPath) {
-						this.startRequest(folderPath, filename, analysisType);
+						this.startRequest(folderPath, filename, analysisType, notes);
 					}
 				}
 			).open();
 		});
 	}
 
-	private async startRequest(folderPath: string, summaryFilename: string, analysisType: string) {
+	private async startRequest(
+		folderPath: string,
+		summaryFilename: string,
+		analysisType: string,
+		selectedNotes: string[]
+	) {
 		if (!this.button) return;
 
 		this.prepareRequest();
 
-		const notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
+		let notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
+		if (selectedNotes && selectedNotes.length > 0) {
+			notesInFolder = notesInFolder.filter(n => selectedNotes.includes(n.name));
+		}
 
 		const limit = pLimit(5); // Limit the number of concurrent file reads to 5
 		const contentByNote = await Promise.all(
@@ -221,9 +229,9 @@ export default class RetrospectivePlugin extends Plugin {
 			this.settings.alwaysUseDefaultFilename,
 			this.settings.analysisType,
 			this.availableAnalysisTypes,
-			(folderPath, filename, analysisType) => {
+			(folderPath, filename, analysisType, notes) => {
 				if (folderPath) {
-					this.startRequest(folderPath, filename, analysisType);
+					this.startRequest(folderPath, filename, analysisType, notes);
 				} else {
 					new Notice('No folder was selected. Request canceled.');
 				}
@@ -246,9 +254,9 @@ export default class RetrospectivePlugin extends Plugin {
 									this.settings.alwaysUseDefaultFilename,
 									this.settings.analysisType,
 									this.availableAnalysisTypes,
-									(folderPath, filename, analysisType) => {
+									(folderPath, filename, analysisType, notes) => {
 										if (folderPath) {
-											this.startRequest(folderPath, filename, analysisType);
+											this.startRequest(folderPath, filename, analysisType, notes);
 										} else {
 											new Notice('Request canceled.');
 										}
