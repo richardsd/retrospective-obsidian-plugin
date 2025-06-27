@@ -20,13 +20,14 @@ export class ConfirmModal extends Modal {
 		contentEl.empty();
 		contentEl.createEl('p', { text: this.message });
 		const buttons = contentEl.createDiv({ cls: 'button-container' });
-		const yesBtn = new ButtonComponent(buttons)
-			.setButtonText('Yes')
-			.setCta()
-			.onClick(() => {
-				this.onYes();
-				this.close();
-			});
+		const yesBtn = new ButtonComponent(buttons).setButtonText('Yes');
+		if (!this.yesClass) {
+			yesBtn.setCta();
+		}
+		yesBtn.onClick(() => {
+			this.onYes();
+			this.close();
+		});
 		if (this.yesClass) {
 			yesBtn.buttonEl.addClass(this.yesClass);
 		}

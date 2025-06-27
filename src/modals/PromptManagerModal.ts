@@ -136,7 +136,6 @@ export class PromptManagerModal extends Modal {
 					await this.plugin.saveSettings();
 					this.onOpen();
 				})
-				.setCta()
 		);
 		setting.addExtraButton(btn =>
 			btn
