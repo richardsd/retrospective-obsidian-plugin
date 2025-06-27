@@ -32,6 +32,13 @@
 	margin-top: 4px;
 }
 
+.select-all-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 4px;
+}
+
 .note-entry {
 	display: flex;
 	align-items: center;
