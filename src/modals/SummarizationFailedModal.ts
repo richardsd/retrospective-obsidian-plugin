@@ -24,8 +24,8 @@ export class SummarizationFailedModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', { text: 'Summarization Error' });
-		contentEl.createEl('p', { text: this.message });
+		this.setTitle('Summarization Error');
+		this.setContent(this.message);
 
 		const buttonContainer = contentEl.createDiv({ cls: 'button-container' });
 

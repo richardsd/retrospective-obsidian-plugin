@@ -18,7 +18,8 @@ export class ConfirmModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('p', { text: this.message });
+		this.setTitle('Confirm');
+		this.setContent(this.message);
 		const buttons = contentEl.createDiv({ cls: 'button-container' });
 		const yesBtn = new ButtonComponent(buttons).setButtonText('Yes');
 		if (!this.yesClass) {

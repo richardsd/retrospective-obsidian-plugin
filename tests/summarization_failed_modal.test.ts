@@ -13,6 +13,7 @@ jest.mock(
 		class Modal {
 			app: any;
 			contentEl: any;
+			titleEl: any;
 			constructor(app: any) {
 				this.app = app;
 				this.contentEl = {
@@ -20,6 +21,7 @@ jest.mock(
 					createEl: jest.fn().mockReturnValue({}),
 					createDiv: jest.fn().mockReturnValue({}),
 				};
+				this.titleEl = {};
 			}
 			open() {
 				this.onOpen();
@@ -29,6 +31,12 @@ jest.mock(
 			}
 			onOpen() {}
 			onClose() {}
+			setTitle(_t: string) {
+				return this;
+			}
+			setContent(_c: string | DocumentFragment) {
+				return this;
+			}
 		}
 
 		class ButtonComponent {

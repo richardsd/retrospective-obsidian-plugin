@@ -3,15 +3,30 @@ export class Modal {
 	app: any;
 	contentEl: HTMLElement;
 	modalEl: HTMLElement;
+	titleEl: HTMLElement;
 	constructor(app: any) {
 		this.app = app;
 		this.contentEl = document.createElement('div');
 		this.modalEl = document.createElement('div');
+		this.titleEl = document.createElement('div');
 	}
 	open() {
 		this.onOpen();
 	}
 	close() {}
+	setTitle(text: string) {
+		this.titleEl.textContent = text;
+		return this;
+	}
+	setContent(content: string | DocumentFragment) {
+		this.contentEl.empty();
+		if (typeof content === 'string') {
+			this.contentEl.textContent = content;
+		} else {
+			this.contentEl.appendChild(content);
+		}
+		return this;
+	}
 }
 
 (HTMLElement.prototype as any).createEl = function (tag: string, options: any = {}) {
