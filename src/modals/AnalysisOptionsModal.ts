@@ -161,6 +161,8 @@ export class AnalysisOptionsModal extends Modal {
 		if (!(folder instanceof TFolder)) {
 			return [];
 		}
-		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
+		return folder.children
+			.filter(file => file instanceof TFile && file.name !== summaryFilename)
+			.sort((a, b) => a.name.localeCompare(b.name)) as TFile[];
 	}
 }
