@@ -1,5 +1,5 @@
 import { AnalysisOptionsModal } from '../main';
-import { App, TFolder, TFile } from 'obsidian';
+import { App, TFolder, TFile, TAbstractFile } from 'obsidian';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('obsidian');
@@ -16,9 +16,9 @@ describe('AnalysisOptionsModal', () => {
 		const note1 = new TFile('folder1/n1.md');
 		const note2 = new TFile('folder1/n2.md');
 		folder.children.push(note1, note2);
-		(app.vault.files as any)['folder1'] = folder;
-		(app.vault.files as any)['folder1/n1.md'] = note1;
-		(app.vault.files as any)['folder1/n2.md'] = note2;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1'] = folder;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n1.md'] = note1;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n2.md'] = note2;
 		const onSubmit = jest.fn();
 		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
 		modal.open();
@@ -53,7 +53,7 @@ describe('AnalysisOptionsModal', () => {
 	it('notes list is collapsed by default', () => {
 		const app = new App();
 		const folder = new TFolder('folder1');
-		(app.vault.files as any)['folder1'] = folder;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1'] = folder;
 		const onSubmit = jest.fn();
 		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
 		modal.open();
@@ -68,9 +68,9 @@ describe('AnalysisOptionsModal', () => {
 		const note1 = new TFile('folder1/n1.md');
 		const note2 = new TFile('folder1/n2.md');
 		folder.children.push(note1, note2);
-		(app.vault.files as any)['folder1'] = folder;
-		(app.vault.files as any)['folder1/n1.md'] = note1;
-		(app.vault.files as any)['folder1/n2.md'] = note2;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1'] = folder;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n1.md'] = note1;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n2.md'] = note2;
 		const onSubmit = jest.fn();
 		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
 		modal.open();
@@ -98,5 +98,26 @@ describe('AnalysisOptionsModal', () => {
 		await userEvent.click(confirm2);
 
 		expect(onSubmit).toHaveBeenLastCalledWith('folder1', 'summary.md', 'detailed', ['n1.md', 'n2.md']);
+	});
+
+	it('orders notes alphabetically by name', async () => {
+		const app = new App();
+		const folder = new TFolder('folder1');
+		const noteA = new TFile('folder1/2025-10-02.md');
+		const noteB = new TFile('folder1/2025-09-01.md');
+		const noteC = new TFile('folder1/2025-11-15.md');
+		folder.children.push(noteA, noteB, noteC);
+		(app.vault.files as Record<string, TAbstractFile>)['folder1'] = folder;
+		(app.vault.files as Record<string, TAbstractFile>)[noteA.path] = noteA;
+		(app.vault.files as Record<string, TAbstractFile>)[noteB.path] = noteB;
+		(app.vault.files as Record<string, TAbstractFile>)[noteC.path] = noteC;
+		const onSubmit = jest.fn();
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
+		modal.open();
+
+		const summary = modal.contentEl.querySelector('details > summary') as HTMLElement;
+		await userEvent.click(summary);
+		const names = Array.from(modal.contentEl.querySelectorAll('.note-entry span')).map(span => span.textContent);
+		expect(names).toEqual(['2025-09-01.md', '2025-10-02.md', '2025-11-15.md']);
 	});
 });
