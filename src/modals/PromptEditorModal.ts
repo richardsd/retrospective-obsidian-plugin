@@ -1,6 +1,7 @@
 import { App, Modal, ButtonComponent } from 'obsidian';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { markdown } from '@codemirror/lang-markdown';
 
 /** Modal containing a CodeMirror editor for editing prompt text. */
 export class PromptEditorModal extends Modal {
@@ -32,7 +33,7 @@ export class PromptEditorModal extends Modal {
 		const editorContainer = contentEl.createDiv({ cls: 'prompt-editor-text' });
 		const state = EditorState.create({
 			doc: this.prompt,
-			extensions: [EditorView.lineWrapping],
+			extensions: [EditorView.lineWrapping, markdown()],
 		});
 		this.editor = new EditorView({ state, parent: editorContainer });
 
