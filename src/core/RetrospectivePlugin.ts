@@ -328,6 +328,8 @@ export default class RetrospectivePlugin extends Plugin {
 					);
 					this.partialSummaryWritten = true;
 				}
+
+				new Notice('Retrospective summary generated.');
 			} else {
 				new Notice(`Error: Could not read response stream.`);
 			}

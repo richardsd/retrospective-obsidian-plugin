@@ -19,6 +19,7 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 - Clears the model selection if no models are returned when refreshing.
 
 - Prompts can be edited from the settings panel and reset to defaults.
+- Displays a notification when an analysis completes.
 
 ## Installation
 
