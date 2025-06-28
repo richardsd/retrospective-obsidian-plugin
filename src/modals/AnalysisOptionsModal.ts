@@ -43,7 +43,7 @@ export class AnalysisOptionsModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		this.setTitle('Choose Analysis Folder and Summary File Name');
+		this.setTitle('Configure Analysis Output and Options');
 
 		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
 
