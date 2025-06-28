@@ -130,14 +130,16 @@ export class PromptManagerModal extends Modal {
 			this.onOpen();
 		};
 
-		const escapeGuard = this.scope.register(null, 'Escape', evt => {
-			evt.stopPropagation();
-			return false;
-		});
+		const interceptEscape = (evt: KeyboardEvent) => {
+			if (evt.key === 'Escape') {
+				evt.stopImmediatePropagation();
+			}
+		};
+		document.addEventListener('keydown', interceptEscape, true);
 
 		const cleanup = () => {
 			input.removeEventListener('keydown', handleKeydown);
-			this.scope.unregister(escapeGuard);
+			document.removeEventListener('keydown', interceptEscape, true);
 		};
 
 		const handleKeydown = (evt: KeyboardEvent) => {
