@@ -20,7 +20,7 @@ export class PromptManagerModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 		this.modalEl.addClass('prompt-manager-modal');
-		contentEl.createEl('h2', { text: 'Manage Analysis Prompts' });
+		this.setTitle('Manage Analysis Prompts');
 
 		this.plugin.availableAnalysisTypes.forEach(type => {
 			const setting = new Setting(contentEl).setName(`${type}`).addExtraButton(btn =>

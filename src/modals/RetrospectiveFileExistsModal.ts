@@ -15,12 +15,8 @@ export class RetrospectiveFileExistsModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', {
-			text: 'Retrospective Insights file already exists.',
-		});
-		contentEl.createEl('p', {
-			text: 'Would you like to append to the existing file, overwrite it, or cancel the operation?',
-		});
+		this.setTitle('Retrospective Insights file already exists.');
+		this.setContent('Would you like to append to the existing file, overwrite it, or cancel the operation?');
 
 		const buttonContainer = contentEl.createDiv({
 			cls: 'button-container',

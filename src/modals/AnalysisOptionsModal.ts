@@ -43,11 +43,9 @@ export class AnalysisOptionsModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
+		this.setTitle('Choose Analysis Folder and Summary File Name');
 
-		container.createEl('h2', {
-			text: 'Choose Analysis Folder and Summary File Name',
-		});
+		const container = contentEl.createDiv({ cls: 'analysis-options-container' });
 
 		const folderRow = container.createDiv({ cls: 'option-row' });
 		folderRow.createEl('label', { text: 'Analysis Folder' });

@@ -16,7 +16,7 @@ export class PromptNameModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: 'Prompt Name' });
+		this.setTitle('Prompt Name');
 		const input = contentEl.createEl('input', {
 			type: 'text',
 			value: this.name,
