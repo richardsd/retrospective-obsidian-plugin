@@ -184,4 +184,51 @@ describe('PromptManagerModal', () => {
 		expect(plugin.prompts.old).toBe('text');
 		expect(plugin.prompts.new).toBeUndefined();
 	});
+
+	it('registers and cleans up scope handlers while renaming', () => {
+		const app = new App();
+		const plugin: PluginMock = {
+			prompts: { old: 'text' },
+			settings: { customPrompts: {} },
+			availableAnalysisTypes: ['old'],
+			saveSettings: jest.fn(),
+		};
+		const modal = new PromptManagerModal(app, plugin);
+		const nameEl = document.createElement('div');
+		const controlEl = document.createElement('div');
+		const setting = {
+			nameEl,
+			controlEl,
+			addExtraButton(
+				cb: (comp: {
+					setIcon: () => unknown;
+					setTooltip: () => unknown;
+					onClick: (fn: () => void) => unknown;
+				}) => void
+			) {
+				const button = document.createElement('button');
+				cb({
+					setIcon() {
+						return this;
+					},
+					setTooltip() {
+						return this;
+					},
+					onClick(fn: () => void) {
+						button.addEventListener('click', fn);
+						return this;
+					},
+				});
+				controlEl.appendChild(button);
+				return this;
+			},
+		} as unknown as Setting;
+
+		modal.renamePrompt('old', setting);
+		expect(Object.keys(modal.scope.handlers)).toEqual(expect.arrayContaining(['Escape', 'Enter']));
+		const input = nameEl.querySelector('input') as HTMLInputElement;
+		const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+		input.dispatchEvent(event);
+		expect(Object.keys(modal.scope.handlers).length).toBe(0);
+	});
 });
