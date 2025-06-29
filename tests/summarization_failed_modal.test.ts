@@ -2,71 +2,39 @@
 import { jest } from '@jest/globals';
 
 // Mock obsidian classes used in SummarizationFailedModal
-jest.mock(
-	'obsidian',
-	() => {
-		const buttonInstances: any[] = [];
+jest.mock('obsidian', () => {
+	const actual = jest.requireActual('./__mocks__/obsidian.ts');
+	const buttonInstances: any[] = [];
 
-		// expose for tests
-		(global as any).__buttonInstances = buttonInstances;
+	(global as any).__buttonInstances = buttonInstances;
 
-		class Modal {
-			app: any;
-			contentEl: any;
-			titleEl: any;
-			constructor(app: any) {
-				this.app = app;
-				this.contentEl = {
-					empty: jest.fn(),
-					createEl: jest.fn().mockReturnValue({}),
-					createDiv: jest.fn().mockReturnValue({}),
-				};
-				this.titleEl = {};
-			}
-			open() {
-				this.onOpen();
-			}
-			close() {
-				this.onClose();
-			}
-			onOpen() {}
-			onClose() {}
-			setTitle(_t: string) {
-				return this;
-			}
-			setContent(_c: string | DocumentFragment) {
-				return this;
-			}
+	class TrackingButtonComponent {
+		text = '';
+		callback: () => void = () => {};
+		constructor() {
+			buttonInstances.push(this);
 		}
-
-		class ButtonComponent {
-			text: string = '';
-			callback: () => void = () => {};
-			constructor() {
-				buttonInstances.push(this);
-			}
-			setButtonText(t: string) {
-				this.text = t;
-				return this;
-			}
-			setCta() {
-				return this;
-			}
-			onClick(cb: () => void) {
-				this.callback = cb;
-				return this;
-			}
-			click() {
-				this.callback();
-			}
+		setButtonText(t: string) {
+			this.text = t;
+			return this;
 		}
+		setCta() {
+			return this;
+		}
+		onClick(cb: () => void) {
+			this.callback = cb;
+			return this;
+		}
+		click() {
+			this.callback();
+		}
+	}
 
-		return { Modal, ButtonComponent, App: class {} };
-	},
-	{ virtual: true }
-);
+	return { __esModule: true, ...actual, ButtonComponent: TrackingButtonComponent };
+});
+jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
 
-const { SummarizationFailedModal } = require('../src/modals/SummarizationFailedModal');
+const { SummarizationFailedModal } = require('../main');
 
 describe('SummarizationFailedModal', () => {
 	it('triggers callbacks when buttons are clicked', () => {

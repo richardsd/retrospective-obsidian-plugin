@@ -1,4 +1,4 @@
-import { PromptManagerModal } from '../src/modals/PromptManagerModal';
+import { PromptManagerModal } from '../main';
 import { App } from 'obsidian';
 import { DEFAULT_ANALYSIS_PROMPTS } from 'prompts/analysis-prompts';
 
@@ -17,8 +17,11 @@ interface PluginMock {
 }
 
 jest.mock('../src/modals/ConfirmModal', () => {
+	const actual = jest.requireActual('../src/modals/ConfirmModal');
 	const modalInstances: MockConfirm[] = [];
 	return {
+		__esModule: true,
+		...actual,
 		modalInstances,
 		ConfirmModal: jest
 			.fn()
@@ -29,6 +32,7 @@ jest.mock('../src/modals/ConfirmModal', () => {
 			}),
 	};
 });
+jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
 
 jest.mock('obsidian');
 jest.mock('prompts/analysis-prompts');
