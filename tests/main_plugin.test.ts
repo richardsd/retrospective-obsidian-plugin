@@ -1,6 +1,5 @@
-import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
+import RetrospectivePlugin, { RetrospectiveSettingTab, FileManager } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
-import { FileManager } from '../main';
 import { SUMMARY_PLACEHOLDER } from '../src/utils/constants';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
