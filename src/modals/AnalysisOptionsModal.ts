@@ -1,4 +1,5 @@
 import { App, Modal, ButtonComponent, TFolder, TFile } from 'obsidian';
+import { FileManager } from '../utils/FileManager';
 import { FolderSuggest } from '../ui/FolderSuggest';
 
 /**
@@ -12,6 +13,8 @@ export class AnalysisOptionsModal extends Modal {
 	alwaysUseDefaultFilename: boolean;
 	analysisType: string;
 	analysisTypes: string[];
+
+	fileManager: FileManager;
 
 	notes: TFile[] = [];
 	selectedNotes: Record<string, boolean> = {};
@@ -36,6 +39,7 @@ export class AnalysisOptionsModal extends Modal {
 		this.alwaysUseDefaultFilename = alwaysUseDefaultFilename;
 		this.analysisType = analysisType;
 		this.analysisTypes = analysisTypes;
+		this.fileManager = new FileManager(app);
 	}
 
 	/** Populate the modal UI with all input fields and buttons. */
@@ -89,7 +93,7 @@ export class AnalysisOptionsModal extends Modal {
 
 		const renderNotes = () => {
 			notesContainer.empty();
-			this.notes = this.getNotesInFolder(
+			this.notes = this.fileManager.getNotesInFolder(
 				folderInput.value,
 				this.alwaysUseDefaultFilename ? this.defaultFilename : input?.value.trim() || this.defaultFilename
 			);
@@ -152,15 +156,5 @@ export class AnalysisOptionsModal extends Modal {
 	onClose() {
 		const { contentEl } = this;
 		contentEl.empty();
-	}
-
-	private getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
-		const folder = this.app.vault.getAbstractFileByPath(folderPath);
-		if (!(folder instanceof TFolder)) {
-			return [];
-		}
-		return folder.children
-			.filter(file => file instanceof TFile && file.name !== summaryFilename)
-			.sort((a, b) => a.name.localeCompare(b.name)) as TFile[];
 	}
 }

@@ -1,5 +1,6 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
+import { FileManager } from '../src/utils/FileManager';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
 
@@ -90,11 +91,8 @@ describe('RetrospectivePlugin core features', () => {
 		const summary = new TFile('path/summary.md');
 		folder.children.push(note1, note2, summary);
 		app.vault.files['path'] = folder;
-		const result = (
-			plugin as unknown as {
-				getNotesInFolder(path: string, summaryFilename: string): TFile[];
-			}
-		).getNotesInFolder('path', 'summary.md');
+		const fm = new FileManager(app);
+		const result = fm.getNotesInFolder('path', 'summary.md');
 		expect(result).toEqual([note1, note2]);
 	});
 

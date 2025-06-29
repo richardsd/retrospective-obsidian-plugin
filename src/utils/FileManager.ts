@@ -1,9 +1,24 @@
-import { App, TFile } from 'obsidian';
+import { App, TFile, TFolder, Notice } from 'obsidian';
 
 /** Utility class used by the plugin for common file operations. */
 export class FileManager {
 	/** Store reference to the Obsidian app for vault operations. */
 	constructor(private app: App) {}
+
+	/**
+	 * Returns all notes in the provided folder excluding the summary file.
+	 * The list is sorted alphabetically by file name.
+	 */
+	getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
+		const folder = this.app.vault.getAbstractFileByPath(folderPath);
+		if (!(folder instanceof TFolder)) {
+			new Notice('Invalid folder path provided.');
+			return [];
+		}
+		return folder.children
+			.filter(file => file instanceof TFile && file.name !== summaryFilename)
+			.sort((a, b) => a.name.localeCompare(b.name)) as TFile[];
+	}
 
 	/** Appends the provided content to an existing file. */
 	async appendToFile(path: string, content: string): Promise<void> {
