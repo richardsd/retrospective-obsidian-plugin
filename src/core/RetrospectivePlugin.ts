@@ -133,7 +133,11 @@ export default class RetrospectivePlugin extends Plugin {
 
 		this.prepareRequest();
 
-		let notesInFolder = this.getNotesInFolder(folderPath, summaryFilename);
+		if (!this.fileManager) {
+			this.fileManager = new FileManager(this.app);
+		}
+
+		let notesInFolder = this.fileManager.getNotesInFolder(folderPath, summaryFilename);
 		if (selectedNotes && selectedNotes.length > 0) {
 			notesInFolder = notesInFolder.filter(n => selectedNotes.includes(n.name));
 		}
@@ -269,14 +273,6 @@ export default class RetrospectivePlugin extends Plugin {
 		);
 	}
 
-	private getNotesInFolder(folderPath: string, summaryFilename: string): TFile[] {
-		const folder = this.app.vault.getAbstractFileByPath(folderPath);
-		if (!(folder instanceof TFolder)) {
-			new Notice('Invalid folder path provided.');
-			return [];
-		}
-		return folder.children.filter(file => file instanceof TFile && file.name !== summaryFilename) as TFile[];
-	}
 	/**
 	 * Stream summary content from the API and write it to the summary file.
 	 */
