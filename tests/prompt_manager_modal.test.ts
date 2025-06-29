@@ -31,9 +31,7 @@ jest.mock('../src/modals/ConfirmModal', () => {
 });
 
 jest.mock('obsidian');
-jest.mock('prompts/analysis-prompts', () => ({
-	DEFAULT_ANALYSIS_PROMPTS: { detailed: 'd1', concise: 'c1' },
-}));
+jest.mock('prompts/analysis-prompts');
 
 const { modalInstances } = jest.requireMock('../src/modals/ConfirmModal') as {
 	modalInstances: MockConfirm[];
