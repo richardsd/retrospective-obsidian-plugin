@@ -1,6 +1,7 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
 import { FileManager } from '../src/utils/FileManager';
+import { SUMMARY_PLACEHOLDER } from '../src/utils/constants';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
 
@@ -259,7 +260,7 @@ describe('RetrospectivePlugin core features', () => {
 		app.vault.files['path'] = folder;
 		app.vault.files['path/existing.md'] = existing;
 
-		existing.content = '*Loading summary...*';
+		existing.content = SUMMARY_PLACEHOLDER;
 		plugin.summaryFilePath = 'path/existing.md';
 		plugin.originalSummaryContent = 'orig';
 		plugin.summaryFileWasCreated = false;
@@ -282,7 +283,7 @@ describe('RetrospectivePlugin core features', () => {
 		// newly created file scenario
 		const newFolder = new TFolder('new');
 		app.vault.files['new'] = newFolder;
-		const created = new TFile('new/summary.md', '*Loading summary...*');
+		const created = new TFile('new/summary.md', SUMMARY_PLACEHOLDER);
 		app.vault.files['new/summary.md'] = created;
 		newFolder.children.push(created);
 
@@ -303,15 +304,12 @@ describe('RetrospectivePlugin core features', () => {
 		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }], 'detailed');
 
 		await modalInstances.pop().onCancel();
-		expect((app.vault.getAbstractFileByPath('new/summary.md') as TFile).content).toBe('*Loading summary...*');
+		expect((app.vault.getAbstractFileByPath('new/summary.md') as TFile).content).toBe(SUMMARY_PLACEHOLDER);
 	});
 
 	it('keeps partial summary when canceling after stream error', async () => {
 		const folder = new TFolder('partial');
-		const existing = new TFile(
-			'partial/summary.md',
-			'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-		);
+		const existing = new TFile('partial/summary.md', SUMMARY_PLACEHOLDER);
 		folder.children.push(existing);
 		app.vault.files['partial'] = folder;
 		app.vault.files['partial/summary.md'] = existing;
