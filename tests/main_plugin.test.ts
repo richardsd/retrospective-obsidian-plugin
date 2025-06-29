@@ -1,6 +1,6 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab } from '../main';
 import { App, TFolder, TFile } from 'obsidian';
-import { FileManager } from '../src/utils/FileManager';
+import { FileManager } from '../main';
 import { SUMMARY_PLACEHOLDER } from '../src/utils/constants';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
@@ -19,8 +19,11 @@ interface MockModalInstance {
 }
 
 jest.mock('../src/modals/SummarizationFailedModal', () => {
+	const actual = jest.requireActual('../src/modals/SummarizationFailedModal');
 	const modalInstances: MockModalInstance[] = [];
 	return {
+		__esModule: true,
+		...actual,
 		modalInstances,
 		SummarizationFailedModal: jest
 			.fn()

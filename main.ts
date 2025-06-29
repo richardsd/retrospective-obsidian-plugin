@@ -7,3 +7,4 @@ export * from './src/modals/PromptNameModal';
 export * from './src/modals/ConfirmModal';
 export * from './src/modals/SummarizationFailedModal';
 export * from './src/modals/RetrospectiveFileExistsModal';
+export * from './src/utils/FileManager';
