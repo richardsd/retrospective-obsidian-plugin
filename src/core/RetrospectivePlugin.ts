@@ -6,6 +6,7 @@ import { PromptManagerModal } from '../modals/PromptManagerModal';
 import { RetrospectiveFileExistsModal } from '../modals/RetrospectiveFileExistsModal';
 import { AnalysisOptionsModal } from '../modals/AnalysisOptionsModal';
 import { FileManager } from '../utils/FileManager';
+import { SUMMARY_PLACEHOLDER } from '../utils/constants';
 import { ModelService } from '../api/ModelService';
 import { SummaryService } from '../api/SummaryService';
 import { RetrospectivePluginSettings, DEFAULT_SETTINGS } from './settings';
@@ -171,10 +172,7 @@ export default class RetrospectivePlugin extends Plugin {
 					this.summaryFilePath = summarizeFilePath;
 					this.originalSummaryContent = await this.app.vault.read(existingFile as TFile);
 					this.summaryFileWasCreated = false;
-					await this.appendToFile(
-						summarizeFilePath,
-						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-					);
+					await this.appendToFile(summarizeFilePath, SUMMARY_PLACEHOLDER);
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
 						state: { mode: 'preview' },
 					});
@@ -184,10 +182,7 @@ export default class RetrospectivePlugin extends Plugin {
 					this.summaryFilePath = summarizeFilePath;
 					this.originalSummaryContent = await this.app.vault.read(existingFile as TFile);
 					this.summaryFileWasCreated = false;
-					await this.app.vault.modify(
-						existingFile as TFile,
-						'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-					);
+					await this.app.vault.modify(existingFile as TFile, SUMMARY_PLACEHOLDER);
 					await this.app.workspace.getLeaf(true).openFile(existingFile as TFile, {
 						state: { mode: 'preview' },
 					});
@@ -202,10 +197,7 @@ export default class RetrospectivePlugin extends Plugin {
 			this.summaryFilePath = summarizeFilePath;
 			this.originalSummaryContent = null;
 			this.summaryFileWasCreated = true;
-			const summaryFile = await this.app.vault.create(
-				summarizeFilePath,
-				'*Loading summary...*\n\n---\n*This summary was AI-assisted.*'
-			);
+			const summaryFile = await this.app.vault.create(summarizeFilePath, SUMMARY_PLACEHOLDER);
 			await this.app.workspace.getLeaf(true).openFile(summaryFile, { state: { mode: 'preview' } });
 			await this.generateSummary(summarizeFilePath, contentByNote, analysisType);
 		}

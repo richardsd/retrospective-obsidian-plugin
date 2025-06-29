@@ -1,4 +1,4 @@
-import { App, Modal, ButtonComponent, TFolder, TFile } from 'obsidian';
+import { App, Modal, ButtonComponent, TFile } from 'obsidian';
 import { FileManager } from '../utils/FileManager';
 import { FolderSuggest } from '../ui/FolderSuggest';
 
