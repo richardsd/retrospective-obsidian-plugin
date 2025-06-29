@@ -4,10 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
-jest.mock('prompts/analysis-prompts', () => ({
-	DEFAULT_ANALYSIS_PROMPTS: { detailed: '' },
-	ANALYSIS_PROMPTS: { detailed: '' },
-}));
+jest.mock('prompts/analysis-prompts');
 
 describe('AnalysisOptionsModal', () => {
 	it('calls onSubmit with selected notes on confirm', async () => {

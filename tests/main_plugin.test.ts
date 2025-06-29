@@ -9,10 +9,7 @@ import { TextEncoder, TextDecoder } from 'util';
 
 jest.mock('obsidian');
 jest.mock('p-limit', () => () => (fn: (...args: unknown[]) => unknown) => fn);
-jest.mock('prompts/analysis-prompts', () => ({
-	DEFAULT_ANALYSIS_PROMPTS: { detailed: '' },
-	ANALYSIS_PROMPTS: { detailed: '' },
-}));
+jest.mock('prompts/analysis-prompts');
 interface MockModalInstance {
 	onRetry: () => void;
 	onEditApiKey: () => void;
