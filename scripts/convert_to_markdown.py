@@ -35,7 +35,7 @@ for entry in data:
         md_content += f"## {section['title']}\n{section['content']}\n\n"
     
     # Save to markdown file
-    filename = f"{output_dir}/{date}.md"
+    filename = os.path.join(output_dir, f"{date}.md")
     with open(filename, 'w') as md_file:
         md_file.write(md_content)
 
