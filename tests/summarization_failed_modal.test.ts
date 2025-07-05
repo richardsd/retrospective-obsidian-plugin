@@ -32,9 +32,11 @@ jest.mock(
 			onOpen() {}
 			onClose() {}
 			setTitle(_t: string) {
+				void _t;
 				return this;
 			}
 			setContent(_c: string | DocumentFragment) {
+				void _c;
 				return this;
 			}
 		}
