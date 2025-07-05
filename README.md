@@ -230,6 +230,17 @@ npm run lint
 npm test
 ```
 
+## Releasing
+
+1. Bump the version using `npm version [patch|minor|major]`. This updates `manifest.json` and `versions.json`.
+2. Push the commit and tags:
+
+```sh
+git push && git push --tags
+```
+
+The GitHub Actions workflow builds the plugin, packages the files into a zip archive, and creates a GitHub release containing the packaged plugin.
+
 ## License
 
 This plugin is licensed under the [Apache-2.0 License](https://www.apache.org/licenses/LICENSE-2.0).

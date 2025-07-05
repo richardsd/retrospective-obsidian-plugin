@@ -12,7 +12,8 @@
 		"generate-mocks": "python3 ./scripts/convert_to_markdown.py ./mocks/daily_logs.json ./obsidian_import",
 		"format": "prettier --write \"**/*.{ts,js,json,css,md}\"",
 		"lint": "eslint --config eslint.config.mjs .",
-		"prepare": "husky"
+		"prepare": "husky",
+		"package": "node scripts/package.mjs"
 	},
 	"keywords": [],
 	"author": "",
