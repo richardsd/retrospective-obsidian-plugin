@@ -240,6 +240,7 @@ git push && git push --tags
 ```
 
 The GitHub Actions workflow builds the plugin, packages the files into a zip archive, and creates a GitHub release containing the packaged plugin.
+When a pull request merges into `main`, an additional workflow generates a prerelease tagged `rc-<PR number>` so new changes can be tested early.
 
 ## License
 
