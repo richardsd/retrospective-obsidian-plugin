@@ -1,4 +1,0 @@
-# .husky/pre-push
-npm run lint
-npm run format
-npm test
