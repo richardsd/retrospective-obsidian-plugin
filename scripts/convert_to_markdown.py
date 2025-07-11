@@ -30,7 +30,7 @@ for entry in data:
     date = entry['date']
     sections = entry['sections']
     
-    md_content = f"# {date}\n\n"
+    md_content = ""
     for section in sections:
         md_content += f"## {section['title']}\n{section['content']}\n\n"
     
