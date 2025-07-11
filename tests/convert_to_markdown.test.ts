@@ -27,6 +27,6 @@ describe('convert_to_markdown.py', () => {
 		const expectedFile = path.join(outputDir, '2024-01-01.md');
 		expect(existsSync(expectedFile)).toBe(true);
 		const content = readFileSync(expectedFile, 'utf-8');
-		expect(content.trim()).toBe('# 2024-01-01\n\n## Test\nTesting content');
+		expect(content.trim()).toBe('## Test\nTesting content');
 	});
 });
