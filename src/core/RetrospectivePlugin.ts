@@ -52,7 +52,7 @@ export default class RetrospectivePlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 		this.fileManager = new FileManager(this.app);
-		this.modelService = new ModelService(this.settings.baseApiUrl);
+		this.modelService = new ModelService(this.settings.baseApiUrl, this.settings.apiKey);
 		this.summaryService = new SummaryService(this.settings.baseApiUrl, this.settings.apiKey);
 		this.prompts = { ...DEFAULT_ANALYSIS_PROMPTS, ...this.settings.customPrompts };
 		this.availableAnalysisTypes = Object.keys(this.prompts);
@@ -74,7 +74,7 @@ export default class RetrospectivePlugin extends Plugin {
 	private async fetchAvailableModels() {
 		try {
 			if (!this.modelService) {
-				this.modelService = new ModelService(this.settings.baseApiUrl);
+				this.modelService = new ModelService(this.settings.baseApiUrl, this.settings.apiKey);
 			}
 			this.availableModels = await this.modelService.fetchAvailableModels();
 			if (this.availableModels.length > 0) {
