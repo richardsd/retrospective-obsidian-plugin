@@ -40,6 +40,7 @@ jest.mock('../src/modals/SummarizationFailedModal.ts', () => {
 			),
 	};
 });
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { modalInstances } = jest.requireMock('../src/modals/SummarizationFailedModal.ts') as {
 	modalInstances: MockModalInstance[];
 };
