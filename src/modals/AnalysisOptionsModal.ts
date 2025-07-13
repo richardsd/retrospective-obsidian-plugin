@@ -19,6 +19,11 @@ export class AnalysisOptionsModal extends Modal {
 	notes: TFile[] = [];
 	selectedNotes: Record<string, boolean> = {};
 
+	/** References for cleanup */
+	folderInput: HTMLInputElement | null = null;
+	filenameInput: HTMLInputElement | null = null;
+	renderNotes: (() => void) | null = null;
+
 	/**
 	 * Creates a new modal allowing the user to configure where the analysis
 	 * summary should be written and which prompt to use.
@@ -63,6 +68,7 @@ export class AnalysisOptionsModal extends Modal {
 		new FolderSuggest(this.app, folderInput);
 		folderInput.blur();
 		setTimeout(() => folderInput.blur());
+		this.folderInput = folderInput;
 
 		let input: HTMLInputElement | null = null;
 		if (!this.alwaysUseDefaultFilename) {
@@ -73,6 +79,7 @@ export class AnalysisOptionsModal extends Modal {
 				value: this.defaultFilename,
 			});
 		}
+		this.filenameInput = input;
 
 		const typeRow = container.createDiv({ cls: 'option-row' });
 		typeRow.createEl('label', { text: 'Analysis Type' });
@@ -112,6 +119,7 @@ export class AnalysisOptionsModal extends Modal {
 			});
 			selectAllCheckbox.checked = Object.values(this.selectedNotes).every(v => v);
 		};
+		this.renderNotes = renderNotes;
 
 		selectAllCheckbox.addEventListener('change', () => {
 			const checked = selectAllCheckbox.checked;
@@ -122,9 +130,9 @@ export class AnalysisOptionsModal extends Modal {
 			});
 		});
 
-		renderNotes();
-		folderInput.addEventListener('input', renderNotes);
-		input?.addEventListener('input', renderNotes);
+		this.renderNotes();
+		this.folderInput?.addEventListener('input', this.renderNotes!);
+		this.filenameInput?.addEventListener('input', this.renderNotes!);
 
 		const buttonContainer = container.createDiv({ cls: 'button-container' });
 
@@ -154,6 +162,15 @@ export class AnalysisOptionsModal extends Modal {
 
 	/** Clean up DOM elements when the modal is closed. */
 	onClose() {
+		if (this.folderInput && this.renderNotes) {
+			this.folderInput.removeEventListener('input', this.renderNotes);
+		}
+		if (this.filenameInput && this.renderNotes) {
+			this.filenameInput.removeEventListener('input', this.renderNotes);
+		}
+		this.folderInput = null;
+		this.filenameInput = null;
+		this.renderNotes = null;
 		const { contentEl } = this;
 		contentEl.empty();
 	}
