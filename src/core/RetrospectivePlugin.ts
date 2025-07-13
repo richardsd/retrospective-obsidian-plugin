@@ -75,6 +75,8 @@ export default class RetrospectivePlugin extends Plugin {
 		try {
 			if (!this.modelService) {
 				this.modelService = new ModelService(this.settings.baseApiUrl, this.settings.apiKey);
+			} else {
+				this.modelService.setApiKey(this.settings.apiKey);
 			}
 			this.availableModels = await this.modelService.fetchAvailableModels();
 			if (this.availableModels.length > 0) {

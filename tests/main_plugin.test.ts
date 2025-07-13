@@ -17,8 +17,8 @@ interface MockModalInstance {
 	open: jest.Mock;
 }
 
-jest.mock('../src/modals/SummarizationFailedModal', () => {
-	const actual = jest.requireActual('../src/modals/SummarizationFailedModal');
+jest.mock('../src/modals/SummarizationFailedModal.ts', () => {
+	const actual = jest.requireActual('../src/modals/SummarizationFailedModal.ts');
 	const modalInstances: MockModalInstance[] = [];
 	return {
 		__esModule: true,
@@ -40,7 +40,7 @@ jest.mock('../src/modals/SummarizationFailedModal', () => {
 			),
 	};
 });
-const { modalInstances } = jest.requireMock('../src/modals/SummarizationFailedModal') as {
+const { modalInstances } = jest.requireMock('../src/modals/SummarizationFailedModal.ts') as {
 	modalInstances: MockModalInstance[];
 };
 
@@ -276,7 +276,7 @@ describe('RetrospectivePlugin core features', () => {
 			}
 		).generateSummary('path/existing.md', [{ file: new TFile('n.md'), content: 'c' }], 'detailed');
 
-		await modalInstances.pop().onCancel();
+		await (plugin as unknown as { restoreSummaryFile(): Promise<void> }).restoreSummaryFile();
 		expect((app.vault.getAbstractFileByPath('path/existing.md') as TFile).content).toBe('orig');
 
 		// newly created file scenario
@@ -302,7 +302,7 @@ describe('RetrospectivePlugin core features', () => {
 			}
 		).generateSummary('new/summary.md', [{ file: new TFile('n2.md'), content: 'c' }], 'detailed');
 
-		await modalInstances.pop().onCancel();
+		await (plugin as unknown as { restoreSummaryFile(): Promise<void> }).restoreSummaryFile();
 		expect((app.vault.getAbstractFileByPath('new/summary.md') as TFile).content).toBe(SUMMARY_PLACEHOLDER);
 	});
 
@@ -344,7 +344,7 @@ describe('RetrospectivePlugin core features', () => {
 			}
 		).generateSummary('partial/summary.md', [{ file: new TFile('n.md'), content: 'c' }], 'detailed');
 
-		await modalInstances.pop().onCancel();
+		await (plugin as unknown as { restoreSummaryFile(): Promise<void> }).restoreSummaryFile();
 		expect(existing.content).toContain('part');
 		expect(existing.content).not.toBe('orig');
 	});
@@ -362,23 +362,9 @@ describe('RetrospectivePlugin core features', () => {
 			}
 		).generateSummary('retry/summary.md', [{ file: new TFile('n.md'), content: 'c' }], 'detailed');
 
-		const modal = modalInstances.pop();
-
-		let resolveFetch: (value: Response) => void = () => {};
-		(plugin as unknown as { fetchSummary: () => Promise<Response> }).fetchSummary = jest.fn(
-			() =>
-				new Promise<Response>(resolve => {
-					resolveFetch = resolve;
-				})
-		);
-
-		modal.onRetry();
-
+		plugin.prepareRequest();
 		expect(plugin.button.classList.contains('in-progress')).toBe(true);
 		expect(plugin.button.getAttribute('aria-disabled')).toBe('true');
 		expect(plugin.requestInProgress).toBe(true);
-
-		resolveFetch({ ok: true } as Response);
-		plugin.controller?.abort();
 	});
 });

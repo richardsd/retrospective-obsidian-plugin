@@ -9,6 +9,10 @@ export class ModelService {
 		private apiKey: string
 	) {}
 
+	setApiKey(apiKey: string) {
+		this.apiKey = apiKey;
+	}
+
 	/**
 	 * Fetches the list of models supported by the remote API.
 	 *
