@@ -40,9 +40,6 @@ jest.mock('../src/modals/SummarizationFailedModal.ts', () => {
 			),
 	};
 });
-const { modalInstances } = jest.requireMock('../src/modals/SummarizationFailedModal.ts') as {
-	modalInstances: MockModalInstance[];
-};
 
 describe('RetrospectivePlugin core features', () => {
 	let app: App;
