@@ -18,4 +18,15 @@ describe('ModelService', () => {
 		await service.fetchAvailableModels();
 		expect(mockFetch).toHaveBeenCalledWith('http://localhost/v1/models', { headers: {} });
 	});
+
+	it('updates API key after creation', async () => {
+		const mockFetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+		global.fetch = mockFetch as unknown as typeof fetch;
+		const service = new ModelService('http://localhost', 'old');
+		service.setApiKey('new');
+		await service.fetchAvailableModels();
+		expect(mockFetch).toHaveBeenCalledWith('http://localhost/v1/models', {
+			headers: { Authorization: 'Bearer new' },
+		});
+	});
 });
