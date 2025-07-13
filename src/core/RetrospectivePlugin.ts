@@ -158,6 +158,7 @@ export default class RetrospectivePlugin extends Plugin {
 		);
 
 		if (contentByNote.length === 0) {
+			new Notice('No notes found in the selected folder');
 			this.endRequest();
 			return;
 		}
