@@ -80,7 +80,10 @@ export class ButtonComponent {
 }
 
 export class Notice {
-	constructor(public message: string) {}
+	static last: string | null = null;
+	constructor(public message: string) {
+		Notice.last = message;
+	}
 }
 
 export class TAbstractFile {

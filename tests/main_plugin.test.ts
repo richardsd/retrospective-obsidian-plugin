@@ -1,5 +1,5 @@
 import RetrospectivePlugin, { RetrospectiveSettingTab, FileManager } from '../main';
-import { App, TFolder, TFile } from 'obsidian';
+import { App, TFolder, TFile, Notice } from 'obsidian';
 import { SUMMARY_PLACEHOLDER } from '../src/utils/constants';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
@@ -363,5 +363,26 @@ describe('RetrospectivePlugin core features', () => {
 		expect(plugin.button.classList.contains('in-progress')).toBe(true);
 		expect(plugin.button.getAttribute('aria-disabled')).toBe('true');
 		expect(plugin.requestInProgress).toBe(true);
+	});
+
+	it('shows notice when folder has no notes', async () => {
+		const emptyFolder = new TFolder('empty');
+		app.vault.files['empty'] = emptyFolder;
+
+		plugin.button = document.createElement('button');
+		Notice.last = null;
+
+		await (
+			plugin as unknown as {
+				startRequest(
+					folderPath: string,
+					summaryFilename: string,
+					analysisType: string,
+					selectedNotes: string[]
+				): Promise<void>;
+			}
+		).startRequest('empty', 'summary.md', 'detailed', []);
+
+		expect(Notice.last).toBe('No notes found in the selected folder');
 	});
 });
