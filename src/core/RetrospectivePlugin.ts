@@ -92,6 +92,7 @@ export default class RetrospectivePlugin extends Plugin {
 			console.error('Error fetching models:', error);
 			this.availableModels = [];
 			this.settings.selectedModel = '';
+			await this.saveSettings();
 			new Notice('Unable to load available models. Please check your API settings.');
 		}
 	}
