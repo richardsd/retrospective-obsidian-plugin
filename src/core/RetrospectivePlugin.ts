@@ -371,6 +371,8 @@ export default class RetrospectivePlugin extends Plugin {
 	): Promise<Response> {
 		if (!this.summaryService) {
 			this.summaryService = new SummaryService(this.settings.baseApiUrl, this.settings.apiKey);
+		} else {
+			this.summaryService.setApiKey(this.settings.apiKey);
 		}
 		return this.summaryService.fetchSummary(
 			this.settings.selectedModel,
@@ -497,6 +499,9 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 				.setValue(this.plugin?.settings?.apiKey || DEFAULT_SETTINGS.apiKey)
 				.onChange(async value => {
 					this.plugin.settings.apiKey = value;
+					if (this.plugin.summaryService) {
+						this.plugin.summaryService.setApiKey(value);
+					}
 					await this.plugin.saveSettings();
 				});
 			apiKeyInput.inputEl.type = this.plugin.apiKeyVisible ? 'text' : 'password';

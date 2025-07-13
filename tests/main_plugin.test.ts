@@ -3,6 +3,7 @@ import { App, TFolder, TFile, Notice } from 'obsidian';
 import { SUMMARY_PLACEHOLDER } from '../src/utils/constants';
 import userEvent from '@testing-library/user-event';
 import { TextEncoder, TextDecoder } from 'util';
+import { SummaryService } from '../src/api/SummaryService';
 
 (global as unknown as { TextEncoder: typeof TextEncoder }).TextEncoder = TextEncoder;
 (global as unknown as { TextDecoder: typeof TextDecoder }).TextDecoder = TextDecoder;
@@ -186,6 +187,22 @@ describe('RetrospectivePlugin core features', () => {
 		) as HTMLInputElement;
 		expect(newInput.type).toBe('text');
 		expect(newInput.value).toBe('secret');
+	});
+
+	it('updates SummaryService when API key changes', () => {
+		const container = document.createElement('div');
+		const tab = new RetrospectiveSettingTab(app, plugin);
+		const mockService = { setApiKey: jest.fn() };
+		plugin.summaryService = mockService as unknown as SummaryService;
+		plugin.saveSettings = jest.fn();
+		tab.containerEl = container;
+		tab.display();
+
+		const apiKeyInput = container.querySelector('input[type="password"]') as HTMLInputElement;
+		apiKeyInput.value = 'newkey';
+		apiKeyInput.dispatchEvent(new Event('input'));
+
+		expect(mockService.setApiKey).toHaveBeenCalledWith('newkey');
 	});
 
 	it('refreshes models when refresh button clicked', async () => {
