@@ -95,7 +95,11 @@ export class AnalysisOptionsModal extends Modal {
 		const selectAllRow = notesDetails.createDiv({ cls: 'select-all-row' });
 		const selectAllCheckbox = selectAllRow.createEl('input', { type: 'checkbox' }) as HTMLInputElement;
 		selectAllCheckbox.checked = true;
-		selectAllRow.createEl('span', { text: 'Select/Unselect All' });
+		const selectAllLabel = selectAllRow.createEl('span', { text: 'Select/Unselect All' });
+		selectAllLabel.addEventListener('click', () => {
+			selectAllCheckbox.checked = !selectAllCheckbox.checked;
+			selectAllCheckbox.dispatchEvent(new Event('change'));
+		});
 		const notesContainer = notesDetails.createDiv({ cls: 'notes-list' });
 
 		const renderNotes = () => {
@@ -115,7 +119,11 @@ export class AnalysisOptionsModal extends Modal {
 					this.selectedNotes[note.name] = checkbox.checked;
 					selectAllCheckbox.checked = Object.values(this.selectedNotes).every(v => v);
 				});
-				row.createEl('span', { text: note.name });
+				const label = row.createEl('span', { text: note.name });
+				label.addEventListener('click', () => {
+					checkbox.checked = !checkbox.checked;
+					checkbox.dispatchEvent(new Event('change'));
+				});
 			});
 			selectAllCheckbox.checked = Object.values(this.selectedNotes).every(v => v);
 		};

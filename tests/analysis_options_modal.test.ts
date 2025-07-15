@@ -117,4 +117,28 @@ describe('AnalysisOptionsModal', () => {
 		const names = Array.from(modal.contentEl.querySelectorAll('.note-entry span')).map(span => span.textContent);
 		expect(names).toEqual(['2025-09-01.md', '2025-10-02.md', '2025-11-15.md']);
 	});
+
+	it('toggles note selection when clicking its name', async () => {
+		const app = new App();
+		const folder = new TFolder('folder1');
+		const note1 = new TFile('folder1/n1.md');
+		const note2 = new TFile('folder1/n2.md');
+		folder.children.push(note1, note2);
+		(app.vault.files as Record<string, TAbstractFile>)['folder1'] = folder;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n1.md'] = note1;
+		(app.vault.files as Record<string, TAbstractFile>)['folder1/n2.md'] = note2;
+		const onSubmit = jest.fn();
+		const modal = new AnalysisOptionsModal(app, 'folder1', 'summary.md', false, 'detailed', ['detailed'], onSubmit);
+		modal.open();
+
+		const summary = modal.contentEl.querySelector('details > summary') as HTMLElement;
+		await userEvent.click(summary);
+		const labels = modal.contentEl.querySelectorAll('.note-entry span');
+		await userEvent.click(labels[0]);
+
+		const confirmButton = modal.contentEl.querySelector('button')!;
+		await userEvent.click(confirmButton);
+
+		expect(onSubmit).toHaveBeenCalledWith('folder1', 'summary.md', 'detailed', ['n2.md']);
+	});
 });
