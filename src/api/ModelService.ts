@@ -13,6 +13,10 @@ export class ModelService {
 		this.apiKey = apiKey;
 	}
 
+	setBaseApiUrl(url: string) {
+		this.baseApiUrl = url;
+	}
+
 	/**
 	 * Fetches the list of models supported by the remote API.
 	 *
