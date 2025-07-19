@@ -93,7 +93,10 @@ export class AnalysisOptionsModal extends Modal {
 		const notesDetails = container.createEl('details', { cls: 'notes-section' });
 		notesDetails.createEl('summary', { text: 'Notes to Include' });
 		const selectAllRow = notesDetails.createDiv({ cls: 'select-all-row' });
-		const selectAllCheckbox = selectAllRow.createEl('input', { type: 'checkbox' }) as HTMLInputElement;
+		const selectAllCheckbox = selectAllRow.createEl('input', {
+			type: 'checkbox',
+			attr: { id: 'select-all-checkbox' },
+		}) as HTMLInputElement;
 		selectAllCheckbox.checked = true;
 		const selectAllLabel = selectAllRow.createEl('span', { text: 'Select/Unselect All' });
 		selectAllLabel.addEventListener('click', () => {
