@@ -77,6 +77,7 @@ export default class RetrospectivePlugin extends Plugin {
 				this.modelService = new ModelService(this.settings.baseApiUrl, this.settings.apiKey);
 			} else {
 				this.modelService.setApiKey(this.settings.apiKey);
+				this.modelService.setBaseApiUrl(this.settings.baseApiUrl);
 			}
 			this.availableModels = await this.modelService.fetchAvailableModels();
 			if (this.availableModels.length > 0) {
@@ -371,6 +372,9 @@ export default class RetrospectivePlugin extends Plugin {
 	): Promise<Response> {
 		if (!this.summaryService) {
 			this.summaryService = new SummaryService(this.settings.baseApiUrl, this.settings.apiKey);
+		} else {
+			this.summaryService.setApiKey(this.settings.apiKey);
+			this.summaryService.setBaseApiUrl(this.settings.baseApiUrl);
 		}
 		return this.summaryService.fetchSummary(
 			this.settings.selectedModel,
@@ -482,6 +486,12 @@ class RetrospectiveSettingTab extends PluginSettingTab {
 					.setValue(this.plugin?.settings?.baseApiUrl || DEFAULT_SETTINGS.baseApiUrl)
 					.onChange(async value => {
 						this.plugin.settings.baseApiUrl = value;
+						if (this.plugin.modelService) {
+							this.plugin.modelService.setBaseApiUrl(value);
+						}
+						if (this.plugin.summaryService) {
+							this.plugin.summaryService.setBaseApiUrl(value);
+						}
 						await this.plugin.saveSettings();
 					})
 			);

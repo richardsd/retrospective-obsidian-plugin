@@ -29,4 +29,15 @@ describe('ModelService', () => {
 			headers: { Authorization: 'Bearer new' },
 		});
 	});
+
+	it('updates API url after creation', async () => {
+		const mockFetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ data: [] }) });
+		global.fetch = mockFetch as unknown as typeof fetch;
+		const service = new ModelService('http://old', 'key');
+		service.setBaseApiUrl('http://new');
+		await service.fetchAvailableModels();
+		expect(mockFetch).toHaveBeenCalledWith('http://new/v1/models', {
+			headers: { Authorization: 'Bearer key' },
+		});
+	});
 });
