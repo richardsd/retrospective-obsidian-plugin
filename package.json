@@ -17,7 +17,7 @@
 	},
 	"keywords": [],
 	"author": "",
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"devDependencies": {
 		"@eslint/js": "^9.22.0",
 		"@testing-library/dom": "^10.4.0",
