@@ -49,6 +49,8 @@ A plugin that generates insightful retrospective summaries from your work logs, 
 
 Access the plugin settings via `Settings > Community Plugins > Retrospective Plugin`.
 
+For details on data handling and API usage, see [PRIVACY.md](PRIVACY.md).
+
 ### Settings
 
 - **Base API URL**: Configure the base URL for the summarization API.
