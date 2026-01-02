@@ -1,7 +1,7 @@
 {
 	"name": "retrospective-obsidian-plugin",
 	"version": "1.0.0",
-	"description": "This is a sample plugin for Obsidian (https://obsidian.md)",
+	"description": "Scrum retrospective plugin for Obsidian",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
@@ -15,8 +15,22 @@
 		"prepare": "husky",
 		"package": "node scripts/package.mjs"
 	},
-	"keywords": [],
-	"author": "",
+	"keywords": [
+		"obsidian",
+		"plugin",
+		"retrospective",
+		"scrum",
+		"notes"
+	],
+	"author": "Ricardo Dias",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/richardsd/retrospective-obsidian-plugin.git"
+	},
+	"bugs": {
+		"url": "https://github.com/richardsd/retrospective-obsidian-plugin/issues"
+	},
+	"homepage": "https://github.com/richardsd/retrospective-obsidian-plugin#readme",
 	"license": "Apache-2.0",
 	"devDependencies": {
 		"@eslint/js": "^9.22.0",
