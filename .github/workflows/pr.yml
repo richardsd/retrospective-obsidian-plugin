@@ -10,7 +10,6 @@ on:
 
 jobs:
   build-test:
-    if: contains(github.event.pull_request.labels.*.name, 'run-ci')
     runs-on: ubuntu-latest
     concurrency:
       group: pr-${{ github.event.pull_request.number }}
