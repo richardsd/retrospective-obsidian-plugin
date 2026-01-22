@@ -56,7 +56,7 @@
 		"typescript-eslint": "^8.13.0"
 	},
 	"dependencies": {
-		"p-limit": "^6.2.0"
+		"p-limit": "^7.2.0"
 	},
 	"lint-staged": {
 		"**/*": "prettier --write --ignore-unknown"
