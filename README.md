@@ -51,6 +51,10 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 For details on data handling and API usage, see [PRIVACY.md](PRIVACY.md).
 
+### Data Handling
+
+The plugin sends your selected note content, the configured analysis prompt, and the chosen model name to the summarization API. API keys are stored in Obsidian's plugin settings. See [PRIVACY.md](PRIVACY.md) for full details.
+
 ### Settings
 
 - **Base API URL**: Configure the base URL for the summarization API.
