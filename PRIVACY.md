@@ -23,3 +23,7 @@ You are responsible for:
 - **Data retention**: Review the endpoint’s data handling and retention policies to understand how your data is stored or logged.
 
 If you are unsure, run the plugin against a local or self-hosted endpoint you control.
+
+## Telemetry/Analytics
+
+No telemetry or analytics are collected.
