@@ -51,9 +51,13 @@ Access the plugin settings via `Settings > Community Plugins > Retrospective Plu
 
 For details on data handling and API usage, see [PRIVACY.md](PRIVACY.md).
 
+> **Note**: This project is an independent community plugin and is not affiliated with or endorsed by Obsidian.
+
 ### Data Handling
 
 The plugin sends your selected note content, the configured analysis prompt, and the chosen model name to the summarization API. API keys are stored in Obsidian's plugin settings. See [PRIVACY.md](PRIVACY.md) for full details.
+
+If you point the plugin to a third-party API, review that provider's privacy policy and data retention practices. You are responsible for choosing an endpoint that meets your security and compliance requirements.
 
 ### Settings
 
@@ -172,6 +176,10 @@ During development, [LMStudio](https://lmstudio.ai/) was used for testing the su
 
 If you're using LMStudio, ensure it is set up correctly and running to handle the summarization requests.
 
+## Security
+
+Please report security vulnerabilities privately by following the guidance in [SECURITY.md](SECURITY.md).
+
 ## Generating Mock Data
 
 ### Generate Mock Data for Daily Logs
@@ -219,6 +227,15 @@ Contributions are welcome! If you'd like to contribute:
 - Submit Issues: Report bugs or suggest new features by creating issues on the GitHub repository.
 
 - Pull Requests: Fork the repository and submit a pull request with your changes.
+
+Please review the [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+
+## Support
+
+If you need help:
+
+- Check the [FAQ / Troubleshooting](#faq--troubleshooting) section for common fixes.
+- Open an issue with details about your Obsidian version, plugin version, and reproduction steps.
 
 ### Development Guidelines
 
