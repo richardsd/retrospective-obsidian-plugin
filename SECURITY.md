@@ -6,7 +6,7 @@ We support security updates for the latest released version of the plugin. Pleas
 
 ## Reporting a Vulnerability
 
-Please report security issues by opening an issue on the GitHub repository. Include as much detail as possible, including steps to reproduce and any proof-of-concept code. If the report contains sensitive information, mention that in the issue so we can follow up through a safer channel.
+Please report security issues **privately** by opening a GitHub Security Advisory in this repository. Include as much detail as possible, including steps to reproduce and any proof-of-concept code. If you are unable to use private advisories, open a minimal public issue that requests a private channel for follow-up, and avoid sharing sensitive details or exploit code publicly.
 
 ## Response Timeline
 
