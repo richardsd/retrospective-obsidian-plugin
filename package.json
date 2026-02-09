@@ -33,6 +33,7 @@
 	"homepage": "https://github.com/richardsd/retrospective-obsidian-plugin#readme",
 	"license": "Apache-2.0",
 	"devDependencies": {
+		"@codemirror/lang-markdown": "^6.3.3",
 		"@eslint/js": "^9.22.0",
 		"@testing-library/dom": "^10.4.0",
 		"@testing-library/user-event": "^14.6.1",
